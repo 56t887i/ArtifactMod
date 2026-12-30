@@ -52,7 +52,7 @@ public final class ModBlocks {
                     req("diamond", 32, "Алмазы"),
                     req("wind_charge", 64, "Заряды ветра"),
                     req("artifactmod:alchemy_glossary", 1, "Глоссарий зельеварения")
-            ), MapColor.COLOR_LIGHT_BLUE);
+            ), MapColor.COLOR_CYAN);
 
     private ModBlocks() {}
 

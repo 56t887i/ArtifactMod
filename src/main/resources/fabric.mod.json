@@ -4,16 +4,23 @@
   "version": "${version}",
   "name": "ArtifactMod",
   "description": "Custom artifacts, relics and legendary equipment for Fabric servers.",
-  "authors": ["Digital Studio"],
+  "authors": [
+    "Digital Studio"
+  ],
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
-    "main": ["ru.digitalstudio.artifactmod.ArtifactMod"]
+    "main": [
+      "ru.digitalstudio.artifactmod.ArtifactMod"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.18.1",
     "minecraft": "~1.21.11",
     "java": ">=21",
     "fabric-api": "*"
-  }
+  },
+  "mixins": [
+    "artifactmod.mixins.json"
+  ]
 }

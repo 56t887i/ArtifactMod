@@ -43,6 +43,7 @@ The mod does **not** add or generate new dungeons. Ordinary artifacts are intend
 This is an in-progress development build, not a production release.
 
 Implemented in this revision:
+- Blacksmith Gauntlets reduce the anvil experience-level cost by 50%.
 - Four distinct pedestal blocks and block items.
 - Ingredient checklist with per-player red/green status in chat.
 - Five-minute crafting ritual, ingredient consumption, world-wide announcement, restart-safe timer, and one claimed copy per legendary item across dimensions.
@@ -53,7 +54,7 @@ Still required:
 - Persistent armor ownership/unique identifiers robust against admin commands and external duplication.
 - Full passive/active armor effects, including the Fallen Chestplate permanent health progression.
 - Lunchbox storage and exact three-food instant consumption.
-- Blacksmith anvil XP discount and fertility growth/farmland protection.
+- Fertility growth/farmland protection.
 - Loot-table injection for ordinary artifacts into existing vanilla dungeon/structure chests.
 - Remaining crafting recipe validation, custom textures/models/sounds, and dedicated-server/LAN testing.
 

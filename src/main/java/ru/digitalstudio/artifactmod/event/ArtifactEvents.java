@@ -138,8 +138,8 @@ public final class ArtifactEvents {
                 restoreFallenHealthBonus(newPlayer));
 
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
-            if (!(entity instanceof Player player)
-                    || !player.level().getGameRules().get(GameRules.KEEP_INVENTORY)) return;
+            if (!(entity instanceof ServerPlayer player)
+                    || !player.serverLevel().getGameRules().get(GameRules.KEEP_INVENTORY)) return;
             for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST,
                     EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
                 ItemStack worn = player.getItemBySlot(slot);

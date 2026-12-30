@@ -3,6 +3,7 @@ package ru.digitalstudio.artifactmod.item;
 import java.util.Map;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -35,8 +36,8 @@ public final class LegendaryArmorMaterial {
             ),
             25,
             SoundEvents.ARMOR_EQUIP_NETHERITE,
-            4.0F,
-            0.2F,
+            3.0F,
+            0.1F,
             REPAIR_TAG,
             ASSET_KEY
     );

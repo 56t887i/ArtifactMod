@@ -46,4 +46,8 @@ public final class LegendaryRitualData extends SavedData {
         values.put(key, value);
         setDirty();
     }
+
+    public void removeValue(String key) {
+        if (values.remove(key) != null) setDirty();
+    }
 }

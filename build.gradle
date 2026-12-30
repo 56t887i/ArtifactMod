@@ -2,7 +2,9 @@ plugins {
     id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
     id 'maven-publish'
 }
-version = project.mod_version
+def artifactVersion = project.mod_version.toString()
+def archiveName = project.archives_base_name.toString()
+version = artifactVersion
 group = project.maven_group
 base { archivesName = project.archives_base_name }
 repositories {
@@ -16,8 +18,8 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 processResources {
-    inputs.property "version", project.version
-    filesMatching("fabric.mod.json") { expand "version": project.version }
+    inputs.property "version", artifactVersion
+    filesMatching("fabric.mod.json") { expand(version: artifactVersion) }
 }
 tasks.withType(JavaCompile).configureEach {
     options.release = 21
@@ -28,4 +30,4 @@ java {
     sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_21
 }
-jar { from("LICENSE") { rename { "${it}_${project.base.archivesName.get()}" } } }
+jar { from("LICENSE") { rename { "${it}_${archiveName}" } } }

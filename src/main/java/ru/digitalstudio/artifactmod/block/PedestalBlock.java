@@ -104,7 +104,7 @@ public final class PedestalBlock extends Block {
         if (ritual != null) {
             String[] parts = ritual.split("\\|", -1);
             if (parts.length < 3) {
-                data.putValue(ritualKey, null);
+                data.removeValue(ritualKey);
                 return InteractionResult.CONSUME;
             }
             long startedAt;
@@ -133,7 +133,7 @@ public final class PedestalBlock extends Block {
 
             // Claim is persisted before delivery: a full inventory or disconnect cannot create a second copy.
             data.putValue(claimedKey, "true");
-            data.putValue(ritualKey, null);
+            data.removeValue(ritualKey);
             ItemStack reward = new ItemStack(artifact);
             if (!player.getInventory().add(reward)) {
                 player.drop(reward, false);

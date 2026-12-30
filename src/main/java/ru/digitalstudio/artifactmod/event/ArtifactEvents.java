@@ -29,6 +29,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import ru.digitalstudio.artifactmod.ArtifactMod;
 import ru.digitalstudio.artifactmod.block.LegendaryRitualData;
@@ -54,7 +55,7 @@ public final class ArtifactEvents {
                 if (hasItem(player, ModItems.ZEPHYRION_BOOTS)) {
                     player.addEffect(new MobEffectInstance(MobEffects.SPEED, 260, 1, true, false));
                 }
-                if (hasItem(player, ModItems.MONSTER_AMULET)) {
+                if (world.dimension() == Level.OVERWORLD && hasItem(player, ModItems.MONSTER_AMULET)) {
                     for (Mob mob : world.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(24))) {
                         if (mob.getTarget() == player) mob.setTarget(null);
                     }
@@ -89,7 +90,7 @@ public final class ArtifactEvents {
                         ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
                 boolean chestplateInOtherHand = player.getItemInHand(otherHand).is(ModItems.FALLEN_CHESTPLATE);
                 boolean chestplateEquipped = player.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.FALLEN_CHESTPLATE);
-                if (chestplateInOtherHand || (chestplateEquipped && player.isShiftKeyDown())) {
+                if (chestplateInOtherHand || chestplateEquipped) {
                     if (world.isClientSide()) return InteractionResult.SUCCESS;
 
                     held.shrink(1);
@@ -144,13 +145,13 @@ public final class ArtifactEvents {
                 attacker.addEffect(new MobEffectInstance(
                         roll == 0 ? MobEffects.WEAKNESS : roll == 1 ? MobEffects.NAUSEA : MobEffects.HUNGER,
                         8 * 20, 0));
-                victim.getCooldowns().addCooldown(Identifier.fromNamespaceAndPath(ArtifactMod.MOD_ID, "monster_amulet"), 60 * 20);
+                victim.getCooldowns().addCooldown(new ItemStack(ModItems.MONSTER_AMULET), 60 * 20);
             }
 
             if (hasItem(victim, ModItems.VOID_LEGGINGS)
                     && !victim.getCooldowns().isOnCooldown(new ItemStack(ModItems.VOID_LEGGINGS))) {
                 if (teleportAttackerSafely(world, victim, attacker)) {
-                    victim.getCooldowns().addCooldown(Identifier.fromNamespaceAndPath(ArtifactMod.MOD_ID, "void_leggings"), 60 * 20);
+                    victim.getCooldowns().addCooldown(new ItemStack(ModItems.VOID_LEGGINGS), 60 * 20);
                 }
             }
             return InteractionResult.PASS;

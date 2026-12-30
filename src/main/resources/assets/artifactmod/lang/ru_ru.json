@@ -6,7 +6,7 @@
   "item.artifactmod.eternal_eye": "Вечное око",
   "item.artifactmod.alchemy_glossary": "Глоссарий зельеварения",
   "item.artifactmod.monster_core": "Ядро монстра",
-  "item.artifactmod.living_flesh_block": "Блок живой плоти",
+  "block.artifactmod.living_flesh_block": "Блок живой плоти",
   "item.artifactmod.blacksmith_gauntlets": "Рукавицы кузнеца",
   "item.artifactmod.fertility_amulet": "Амулет плодородия",
   "item.artifactmod.lunchbox": "Ланч-бокс",
@@ -18,7 +18,7 @@
   "item.artifactmod.void_leggings": "Поножи Пустоты",
   "item.artifactmod.zephyrion_boots": "Ботинки Зефириона",
   "block.artifactmod.poseidon_pedestal": "Пьедестал Венца Посейдона",
-  "block.artifactmod.fallen_pedestal": "Пьедестал Кирасa Падшего",
+  "block.artifactmod.fallen_pedestal": "Пьедестал Кираса Падшего",
   "block.artifactmod.void_pedestal": "Пьедестал Поножей Пустоты",
   "block.artifactmod.zephyrion_pedestal": "Пьедестал Ботинок Зефириона"
 }

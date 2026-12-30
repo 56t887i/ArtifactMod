@@ -26,7 +26,6 @@ public final class ModItems {
     public static final Item ETERNAL_EYE = register("eternal_eye", Item::new);
     public static final Item ALCHEMY_GLOSSARY = register("alchemy_glossary", Item::new);
     public static final Item MONSTER_CORE = register("monster_core", Item::new);
-    public static final Item LIVING_FLESH_BLOCK = register("living_flesh_block", Item::new);
 
     public static final Item BLACKSMITH_GAUNTLETS = artifact("blacksmith_gauntlets");
     public static final Item FERTILITY_AMULET = artifact("fertility_amulet");

@@ -18,6 +18,8 @@ import net.minecraft.world.level.material.MapColor;
 import ru.digitalstudio.artifactmod.ArtifactMod;
 
 public final class ModBlocks {
+    public static final Block LIVING_FLESH_BLOCK = registerSimple("living_flesh_block", MapColor.COLOR_RED);
+
     public static final Block POSEIDON_PEDESTAL = register("poseidon_pedestal", "poseidon_crown",
             "Венец Посейдона", List.of(
                     req("netherite_helmet", 1, "Незеритовый шлем"),
@@ -60,6 +62,16 @@ public final class ModBlocks {
         return new PedestalBlock.Requirement(id, count, label);
     }
 
+    private static Block registerSimple(String blockName, MapColor color) {
+        Identifier id = Identifier.fromNamespaceAndPath(ArtifactMod.MOD_ID, blockName);
+        ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, id);
+        Block block = new Block(BlockBehaviour.Properties.of().mapColor(color).strength(1.5F).setId(blockKey));
+        Registry.register(BuiltInRegistries.BLOCK, blockKey, block);
+        ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, id);
+        Registry.register(BuiltInRegistries.ITEM, itemKey, new BlockItem(block, new Item.Properties().setId(itemKey)));
+        return block;
+    }
+
     private static Block register(String blockName, String artifactId, String displayName,
                                   List<PedestalBlock.Requirement> requirements, MapColor color) {
         Identifier id = Identifier.fromNamespaceAndPath(ArtifactMod.MOD_ID, blockName);
@@ -77,6 +89,7 @@ public final class ModBlocks {
 
     public static void initialize() {
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.INGREDIENTS).register(entries -> {
+            entries.accept(LIVING_FLESH_BLOCK);
             entries.accept(POSEIDON_PEDESTAL);
             entries.accept(FALLEN_PEDESTAL);
             entries.accept(VOID_PEDESTAL);

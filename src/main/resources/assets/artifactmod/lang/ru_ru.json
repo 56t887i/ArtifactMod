@@ -16,5 +16,9 @@
   "item.artifactmod.poseidon_crown": "Венец Посейдона",
   "item.artifactmod.fallen_chestplate": "Кираса Падшего",
   "item.artifactmod.void_leggings": "Поножи Пустоты",
-  "item.artifactmod.zephyrion_boots": "Ботинки Зефириона"
+  "item.artifactmod.zephyrion_boots": "Ботинки Зефириона",
+  "block.artifactmod.poseidon_pedestal": "Пьедестал Венца Посейдона",
+  "block.artifactmod.fallen_pedestal": "Пьедестал Кирaсы Падшего",
+  "block.artifactmod.void_pedestal": "Пьедестал Поножей Пустоты",
+  "block.artifactmod.zephyrion_pedestal": "Пьедестал Ботинок Зефириона"
 }

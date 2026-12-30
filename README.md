@@ -12,23 +12,18 @@ Fabric mod for Minecraft **1.21.11**. Java 21.
 
 Open this repository as a Gradle project. Run the Minecraft client from the Gradle runClient task. Build the distributable mod with gradle build; the remapped jar is produced in build/libs/.
 
-## Legendary crafting: four separate pedestals
+## Four legendary pedestals
 
-There are **four independent pedestal blocks**, one dedicated to each legendary item:
+The mod registers four separate GUI-less pedestal blocks, one for each legendary item:
 
 - Poseidon's Crown
 - Fallen Chestplate
 - Void Leggings
 - Zephyrion Boots
 
-A pedestal has no GUI or inventory screen. Its presentation is entirely in-world:
-- The corresponding legendary item floats above the pedestal.
-- A readable ingredient list is displayed above/around the floating item.
-- Each ingredient line is green when the interacting player has the required quantity in their inventory, and red when they do not.
-- When every requirement is met, the whole list is green. Right-clicking the pedestal reserves and consumes the ingredients and starts a five-minute ritual.
-- The ritual continues through server/world restarts. During crafting, the pedestal shows its progress. After five minutes, the player right-clicks the pedestal again to receive the finished item.
-- No second ritual of the same legendary type can run while one is active, and only one copy of each legendary type may exist globally.
-- Ingredient availability is checked for the player interacting with the pedestal. No GUI is opened.
+Right-clicking a pedestal prints the ingredient checklist to the player. Each line is green when the player has the required quantity and red when they do not. When all requirements are present, right-clicking consumes the ingredients and starts a five-minute ritual. The timer and global claimed/unique state are stored in server-wide SavedData, so the ritual survives a server restart and applies across dimensions. After five minutes, any player can right-click that pedestal to claim the unique item. If the inventory is full, the reward is dropped at the claimant's position rather than lost.
+
+The pedestals have no inventory screen or GUI. Each pedestal is a separate block and only creates its matching legendary item.
 
 ### Legendary ingredient requirements
 
@@ -45,17 +40,18 @@ The mod does **not** add or generate new dungeons. Ordinary artifacts are intend
 
 ## Current implementation status
 
-This repository is an in-progress development build, not a production release.
+This is an in-progress development build, not a production release.
 
-Already present:
-- Artifact/material item registrations and creative inventory entries.
-- Initial item recipes and bilingual item names.
-- Initial ability handlers for several artifacts and legendary items.
+Implemented in this revision:
+- Four distinct pedestal blocks and block items.
+- Ingredient checklist with per-player red/green status in chat.
+- Five-minute crafting ritual, ingredient consumption, world-wide announcement, restart-safe timer, and one claimed copy per legendary item across dimensions.
+- Floating item display above each pedestal.
 
 Still required:
-- Four pedestal blocks, floating item/text presentation, ingredient status colors, five-minute restart-safe ritual, global uniqueness/anti-duplication, and pickup.
-- True wearable armor materials/slots for the four legendary pieces.
-- Persistent ownership and passive progression for legendary armor.
+- Make legendary items true wearable armor pieces with armor materials and equipment slots.
+- Persistent armor ownership/unique identifiers robust against admin commands and external duplication.
+- Full passive/active armor effects, including the Fallen Chestplate permanent health progression.
 - Lunchbox storage and exact three-food instant consumption.
 - Blacksmith anvil XP discount and fertility growth/farmland protection.
 - Loot-table injection for ordinary artifacts into existing vanilla dungeon/structure chests.

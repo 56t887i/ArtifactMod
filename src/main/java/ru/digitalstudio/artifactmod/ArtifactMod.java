@@ -4,6 +4,7 @@ import net.fabricmc.api.ModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import ru.digitalstudio.artifactmod.item.ModItems;
+import ru.digitalstudio.artifactmod.block.ModBlocks;
 import ru.digitalstudio.artifactmod.event.ArtifactEvents;
 
 public class ArtifactMod implements ModInitializer {
@@ -13,6 +14,7 @@ public class ArtifactMod implements ModInitializer {
     @Override
     public void onInitialize() {
         ModItems.initialize();
+        ModBlocks.initialize();
         ArtifactEvents.initialize();
         LOGGER.info("ArtifactMod initialized for Minecraft 1.21.11");
     }

@@ -15,6 +15,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import ru.digitalstudio.artifactmod.event.ArtifactEvents;
 
 public class ArtifactItem extends Item {
     private final String artifactId;
@@ -79,11 +80,7 @@ public class ArtifactItem extends Item {
 
     private void poseidonPulse(Level level, Player player) {
         if (player.getCooldowns().isOnCooldown(this)) return;
-        for (Player target : level.players()) {
-            if (target != player && target.distanceTo(player) <= 5.0) {
-                target.hurt(level.damageSources().drown(), 2.0F);
-            }
-        }
+        ArtifactEvents.startPoseidonPulse(player);
         player.getCooldowns().addCooldown(this, 100 * 20);
         particles(level, player.position(), ParticleTypes.BUBBLE, 50);
     }

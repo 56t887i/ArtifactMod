@@ -12,6 +12,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.equipment.ArmorType;
 
 import ru.digitalstudio.artifactmod.ArtifactMod;
 
@@ -35,10 +36,10 @@ public final class ModItems {
     public static final Item RUBICON = artifact("rubicon");
     public static final Item MONSTER_AMULET = artifact("monster_amulet");
 
-    public static final Item POSEIDON_CROWN = artifact("poseidon_crown");
-    public static final Item FALLEN_CHESTPLATE = artifact("fallen_chestplate");
-    public static final Item VOID_LEGGINGS = artifact("void_leggings");
-    public static final Item ZEPHYRION_BOOTS = artifact("zephyrion_boots");
+    public static final Item POSEIDON_CROWN = legendaryArmor("poseidon_crown", ArmorType.HELMET);
+    public static final Item FALLEN_CHESTPLATE = legendaryArmor("fallen_chestplate", ArmorType.CHESTPLATE);
+    public static final Item VOID_LEGGINGS = legendaryArmor("void_leggings", ArmorType.LEGGINGS);
+    public static final Item ZEPHYRION_BOOTS = legendaryArmor("zephyrion_boots", ArmorType.BOOTS);
 
     private ModItems() {}
 

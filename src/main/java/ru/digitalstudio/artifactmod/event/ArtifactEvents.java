@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -136,6 +137,19 @@ public final class ArtifactEvents {
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) ->
                 restoreFallenHealthBonus(newPlayer));
 
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
+            if (!(entity instanceof Player player)
+                    || !player.level().getGameRules().get(GameRules.KEEP_INVENTORY)) return;
+            for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST,
+                    EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+                ItemStack worn = player.getItemBySlot(slot);
+                if (isLegendaryArmor(worn)) {
+                    player.drop(worn.copy(), false);
+                    player.setItemSlot(slot, ItemStack.EMPTY);
+                }
+            }
+        });
+
         AttackEntityCallback.EVENT.register((attacker, world, hand, entity, hitResult) -> {
             if (world.isClientSide() || !(entity instanceof Player victim)) return InteractionResult.PASS;
 
@@ -177,6 +191,11 @@ public final class ArtifactEvents {
             }
         }
         return false;
+    }
+
+    private static boolean isLegendaryArmor(ItemStack stack) {
+        return stack.is(ModItems.POSEIDON_CROWN) || stack.is(ModItems.FALLEN_CHESTPLATE)
+                || stack.is(ModItems.VOID_LEGGINGS) || stack.is(ModItems.ZEPHYRION_BOOTS);
     }
 
     private static String equippedLegendaryId(Player player) {

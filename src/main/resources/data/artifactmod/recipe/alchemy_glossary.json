@@ -1,13 +1,48 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    ".P.",
-    "PBP",
-    ".P."
+    ".S.",
+    "RBF",
+    ".W."
   ],
   "key": {
-    "P": {
-      "item": "minecraft:potion"
+    "S": {
+      "item": "minecraft:potion",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:strong_strength"
+        }
+      }
+    },
+    "R": {
+      "item": "minecraft:potion",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:strong_regeneration"
+        }
+      }
+    },
+    "F": {
+      "item": "minecraft:potion",
+      "components": {
+        "minecraft:potion_contents": {
+          "custom_effects": [
+            {
+              "id": "minecraft:fire_resistance",
+              "amplifier": 1,
+              "duration": 6000
+            }
+          ]
+        }
+      }
+    },
+    "W": {
+      "item": "minecraft:potion",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:strong_swiftness"
+        }
+      }
     },
     "B": {
       "item": "minecraft:book"

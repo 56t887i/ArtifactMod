@@ -86,6 +86,17 @@ public final class PedestalBlock extends Block {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                 Player player, BlockHitResult hit) {
+        return interact(level, pos, player);
+    }
+
+    @Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                          Player player, net.minecraft.world.InteractionHand hand,
+                                          BlockHitResult hit) {
+        return interact(level, pos, player);
+    }
+
+    private InteractionResult interact(Level level, BlockPos pos, Player player) {
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (player.isSpectator() || level.getServer() == null) return InteractionResult.CONSUME;
 

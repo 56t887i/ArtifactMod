@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "pattern": [
     ".S.",
-    "G.G",
+    "GGG",
     ".G."
   ],
   "key": {

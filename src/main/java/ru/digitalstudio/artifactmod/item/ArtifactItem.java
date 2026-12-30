@@ -16,7 +16,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
@@ -83,7 +82,7 @@ public class ArtifactItem extends Item {
         switch (id) {
             case "edge_amulet" -> teleportForward(level, player, 10.0);
             case "rubicon" -> rubicon(player);
-            case "lunchbox" -> useLunchbox(player, hand);
+            case "lunchbox" -> useLunchbox(level, player, hand);
             default -> {
             }
         }
@@ -103,7 +102,7 @@ public class ArtifactItem extends Item {
         }
     }
 
-    private static void useLunchbox(Player player, InteractionHand hand) {
+    private static void useLunchbox(Level level, Player player, InteractionHand hand) {
         ItemStack lunchbox = player.getItemInHand(hand);
         ItemStack otherHand = player.getItemInHand(hand == InteractionHand.MAIN_HAND
                 ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
@@ -145,14 +144,17 @@ public class ArtifactItem extends Item {
         }
 
         ItemStack sample = new ItemStack(BuiltInRegistries.ITEM.get(Identifier.parse(foodId)));
-        FoodProperties food = sample.get(DataComponents.FOOD);
-        if (food == null || sample.isEmpty()) {
+        if (!sample.has(DataComponents.FOOD) || sample.isEmpty()) {
             player.displayClientMessage(net.minecraft.network.chat.Component.literal("Содержимое ланч-бокса повреждено."), true);
             return;
         }
 
+        if (!player.getFoodData().needsFood()) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal("Ты не голоден."), true);
+            return;
+        }
         for (int i = 0; i < 3; i++) {
-            player.getFoodData().eat(food.nutrition(), food.saturation());
+            player.eat(level, new ItemStack(sample.getItem()));
         }
         int remaining = storedCount - 3;
         CustomData.update(DataComponents.CUSTOM_DATA, lunchbox, tag -> {

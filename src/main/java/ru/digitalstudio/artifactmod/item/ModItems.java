@@ -43,13 +43,13 @@ public final class ModItems {
     private ModItems() {}
 
     private static Item artifact(String id) {
-        return register(id, properties -> new ArtifactItem(properties, id));
+        return register(id, properties -> new ArtifactItem(properties.stacksTo(1), id));
     }
 
     private static Item register(String name, Function<Item.Properties, Item> factory) {
         Identifier identifier = Identifier.fromNamespaceAndPath(ArtifactMod.MOD_ID, name);
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, identifier);
-        Item item = factory.apply(new Item.Properties().setId(key).stacksTo(1));
+        Item item = factory.apply(new Item.Properties().setId(key));
         Registry.register(BuiltInRegistries.ITEM, key, item);
         ALL.put(name, item);
         return item;

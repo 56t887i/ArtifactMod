@@ -2,23 +2,23 @@ package ru.digitalstudio.artifactmod.block;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.Display;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Display.ItemDisplay;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -26,16 +26,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-
-import net.minecraft.world.entity.Display.ItemDisplay;
 import ru.digitalstudio.artifactmod.item.ModItems;
 
-/**
- * One dedicated, GUI-less legendary crafting pedestal.
- */
 public final class PedestalBlock extends Block {
     private static final long CRAFT_TIME_MS = 5L * 60L * 1000L;
-
     private final String artifactId;
     private final String displayName;
     private final List<Requirement> requirements;
@@ -55,36 +49,77 @@ public final class PedestalBlock extends Block {
         spawnFloatingArtifact(level, pos);
     }
 
-    @Override
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!level.isClientSide() && !state.is(newState.getBlock())) {
-            String tag = displayTag(pos);
-            for (ItemDisplay display : level.getEntitiesOfClass(ItemDisplay.class,
-                    new AABB(pos).inflate(2.0), entity -> entity.getTags().contains(tag))) {
-                display.discard();
-            }
-        }
-        super.onRemove(state, level, pos, newState, movedByPiston);
-    }
-
     private void spawnFloatingArtifact(Level level, BlockPos pos) {
         Item artifact = ModItems.byId(artifactId);
-        if (artifact == null) return;
+        if (artifact != null) {
+            ItemDisplay display = new ItemDisplay(EntityType.ITEM_DISPLAY, level);
+            display.setPos(pos.getX() + 0.5, pos.getY() + 1.45, pos.getZ() + 0.5);
+            display.setNoGravity(true);
+            display.setInvulnerable(true);
+            display.setSilent(true);
+            display.addTag("artifactmod_pedestal_display");
+            display.addTag(displayTag(pos));
+            display.getSlot(0).set(new ItemStack(artifact));
+            level.addFreshEntity(display);
+        }
+        spawnHologram(level, pos);
+    }
 
-        ItemDisplay display = new ItemDisplay(EntityType.ITEM_DISPLAY, level);
-        display.setPos(pos.getX() + 0.5, pos.getY() + 1.45, pos.getZ() + 0.5);
-        display.setNoGravity(true);
-        display.setInvulnerable(true);
-        display.setSilent(true);
-        display.addTag("artifactmod_pedestal_display");
-        display.addTag(displayTag(pos));
-        SlotAccess slot = display.getSlot(0);
-        slot.set(new ItemStack(artifact));
-        level.addFreshEntity(display);
+    private void spawnHologram(Level level, BlockPos pos) {
+        createTextLine(level, pos, 0, Component.literal(displayName).withStyle(ChatFormatting.GOLD));
+        for (int i = 0; i < requirements.size(); i++) {
+            Requirement requirement = requirements.get(i);
+            createTextLine(level, pos, i + 1, Component.literal(requirement.label() + " ×" + requirement.count())
+                    .withStyle(ChatFormatting.WHITE));
+        }
+    }
+
+    private void createTextLine(Level level, BlockPos pos, int index, Component text) {
+        ArmorStand stand = new ArmorStand(EntityType.ARMOR_STAND, level);
+        stand.setPos(pos.getX() + 0.5, pos.getY() + 2.0 + index * 0.24, pos.getZ() + 0.5);
+        stand.setNoGravity(true);
+        stand.setInvisible(true);
+        stand.setMarker(true);
+        stand.setInvulnerable(true);
+        stand.setSilent(true);
+        stand.setCustomName(text);
+        stand.setCustomNameVisible(true);
+        stand.addTag("artifactmod_pedestal_hologram");
+        stand.addTag(textTag(pos, index));
+        level.addFreshEntity(stand);
     }
 
     private String displayTag(BlockPos pos) {
         return "artifactmod_pedestal_" + artifactId + "_" + pos.getX() + "_" + pos.getY() + "_" + pos.getZ();
+    }
+
+    private String textTag(BlockPos pos, int index) {
+        return "artifactmod_pedestal_text_" + artifactId + "_" + pos.getX() + "_" + pos.getY() + "_"
+                + pos.getZ() + "_" + index;
+    }
+
+    private void updateHologramLine(Level level, BlockPos pos, int index, Component text) {
+        String tag = textTag(pos, index);
+        for (ArmorStand stand : level.getEntitiesOfClass(ArmorStand.class, new AABB(pos).inflate(5.0),
+                entity -> entity.getTags().contains(tag))) {
+            stand.setCustomName(text);
+            return;
+        }
+    }
+
+    public void removeDisplays(Level level, BlockPos pos) {
+        if (level.isClientSide()) return;
+        String display = displayTag(pos);
+        for (ItemDisplay entity : level.getEntitiesOfClass(ItemDisplay.class, new AABB(pos).inflate(3.0),
+                candidate -> candidate.getTags().contains(display))) {
+            entity.discard();
+        }
+        String prefix = "artifactmod_pedestal_text_" + artifactId + "_" + pos.getX() + "_"
+                + pos.getY() + "_" + pos.getZ() + "_";
+        for (ArmorStand entity : level.getEntitiesOfClass(ArmorStand.class, new AABB(pos).inflate(5.0),
+                candidate -> candidate.getTags().stream().anyMatch(tag -> tag.startsWith(prefix)))) {
+            entity.discard();
+        }
     }
 
     @Override
@@ -95,8 +130,7 @@ public final class PedestalBlock extends Block {
 
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
-                                          Player player, net.minecraft.world.InteractionHand hand,
-                                          BlockHitResult hit) {
+                                          Player player, InteractionHand hand, BlockHitResult hit) {
         return interact(level, pos, player);
     }
 
@@ -150,15 +184,12 @@ public final class PedestalBlock extends Block {
                 return InteractionResult.CONSUME;
             }
 
-            // Claim is persisted before delivery: a full inventory or disconnect cannot create a second copy.
             data.putValue(claimedKey, "true");
             data.removeValue(ritualKey);
             updateHologramLine(level, pos, 0, Component.literal("Создано: " + displayName).withStyle(ChatFormatting.GREEN));
             playRitualEffects(level, pos, true);
             ItemStack reward = new ItemStack(artifact);
-            if (!player.getInventory().add(reward)) {
-                player.drop(reward, false);
-            }
+            if (!player.getInventory().add(reward)) player.drop(reward, false);
             player.displayClientMessage(Component.literal("Ритуал завершён. Ты получил: " + displayName)
                     .withStyle(ChatFormatting.GOLD), false);
             server.getPlayerList().broadcastSystemMessage(
@@ -168,8 +199,9 @@ public final class PedestalBlock extends Block {
         }
 
         List<Requirement> missing = new ArrayList<>();
-        player.sendSystemMessage(Component.literal("Требования для создания: " + displayName)
-                .withStyle(ChatFormatting.GOLD));
+        player.displayClientMessage(Component.literal("Требования для создания: " + displayName)
+                .withStyle(ChatFormatting.GOLD), false);
+        int lineIndex = 1;
         for (Requirement requirement : requirements) {
             Item item = resolveItem(requirement.itemId());
             int count = item == null ? 0 : count(player, item);
@@ -177,7 +209,8 @@ public final class PedestalBlock extends Block {
             Component line = Component.literal((enough ? "✓ " : "✗ ") + requirement.label()
                     + " — " + count + "/" + requirement.count())
                     .withStyle(enough ? ChatFormatting.GREEN : ChatFormatting.RED);
-            player.sendSystemMessage(line);
+            player.displayClientMessage(line, false);
+            updateHologramLine(level, pos, lineIndex++, line);
             if (!enough) missing.add(requirement);
         }
 
@@ -187,7 +220,6 @@ public final class PedestalBlock extends Block {
             return InteractionResult.CONSUME;
         }
 
-        // Re-check and consume on the server thread immediately before starting the ritual.
         for (Requirement requirement : requirements) {
             Item item = resolveItem(requirement.itemId());
             if (item == null || count(player, item) < requirement.count()) {
@@ -211,7 +243,6 @@ public final class PedestalBlock extends Block {
         return InteractionResult.CONSUME;
     }
 
-
     private static void playRitualEffects(Level level, BlockPos pos, boolean complete) {
         level.playSound(null, pos, complete ? SoundEvents.BEACON_POWER_SELECT : SoundEvents.BEACON_ACTIVATE,
                 SoundSource.BLOCKS, 1.0F, complete ? 1.2F : 0.8F);
@@ -224,7 +255,7 @@ public final class PedestalBlock extends Block {
 
     private static Item resolveItem(String id) {
         if (id.startsWith("artifactmod:")) return ModItems.byId(id.substring("artifactmod:".length()));
-        return BuiltInRegistries.ITEM.get(Identifier.fromNamespaceAndPath("minecraft", id));
+        return BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("minecraft", id));
     }
 
     private static int count(Player player, Item item) {

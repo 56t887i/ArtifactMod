@@ -3,6 +3,7 @@ package ru.digitalstudio.artifactmod.block;
 import java.util.List;
 
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -88,6 +89,9 @@ public final class ModBlocks {
     }
 
     public static void initialize() {
+        PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) -> {
+            if (state.getBlock() instanceof PedestalBlock pedestal) pedestal.removeDisplays(world, pos);
+        });
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.INGREDIENTS).register(entries -> {
             entries.accept(LIVING_FLESH_BLOCK);
             entries.accept(POSEIDON_PEDESTAL);

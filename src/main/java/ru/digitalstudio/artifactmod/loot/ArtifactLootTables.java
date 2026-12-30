@@ -20,8 +20,8 @@ public final class ArtifactLootTables {
 
     public static void initialize() {
         LootTableEvents.MODIFY.register((key, tableBuilder, source, registries) -> {
-            if (!source.isBuiltin() || !"minecraft".equals(key.location().getNamespace())) return;
-            String path = key.location().getPath();
+            if (!source.isBuiltin() || !"minecraft".equals(key.identifier().getNamespace())) return;
+            String path = key.identifier().getPath();
 
             switch (path) {
                 case "chests/simple_dungeon" ->

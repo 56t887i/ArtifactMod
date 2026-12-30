@@ -46,6 +46,11 @@ public final class ModItems {
         return register(id, properties -> new ArtifactItem(properties.stacksTo(1), id));
     }
 
+    private static Item legendaryArmor(String id, ArmorType type) {
+        return register(id, properties -> new ArtifactItem(
+                properties.humanoidArmor(LegendaryArmorMaterial.INSTANCE, type).stacksTo(1), id));
+    }
+
     private static Item register(String name, Function<Item.Properties, Item> factory) {
         Identifier identifier = Identifier.fromNamespaceAndPath(ArtifactMod.MOD_ID, name);
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, identifier);

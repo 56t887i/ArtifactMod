@@ -28,7 +28,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.block.state.BlockState;
 import ru.digitalstudio.artifactmod.ArtifactMod;
 import ru.digitalstudio.artifactmod.block.LegendaryRitualData;
@@ -139,18 +139,18 @@ public final class ArtifactEvents {
             if (world.isClientSide() || !(entity instanceof Player victim)) return InteractionResult.PASS;
 
             if (hasItem(victim, ModItems.MONSTER_AMULET)
-                    && !victim.getCooldowns().isOnCooldown(ModItems.MONSTER_AMULET)) {
+                    && !victim.getCooldowns().isOnCooldown(Identifier.fromNamespaceAndPath(ArtifactMod.MOD_ID, "monster_amulet"))) {
                 int roll = world.random.nextInt(3);
                 attacker.addEffect(new MobEffectInstance(
                         roll == 0 ? MobEffects.WEAKNESS : roll == 1 ? MobEffects.NAUSEA : MobEffects.HUNGER,
                         8 * 20, 0));
-                victim.getCooldowns().addCooldown(ModItems.MONSTER_AMULET, 60 * 20);
+                victim.getCooldowns().addCooldown(Identifier.fromNamespaceAndPath(ArtifactMod.MOD_ID, "monster_amulet"), 60 * 20);
             }
 
             if (hasItem(victim, ModItems.VOID_LEGGINGS)
-                    && !victim.getCooldowns().isOnCooldown(ModItems.VOID_LEGGINGS)) {
+                    && !victim.getCooldowns().isOnCooldown(Identifier.fromNamespaceAndPath(ArtifactMod.MOD_ID, "void_leggings"))) {
                 if (teleportAttackerSafely(world, victim, attacker)) {
-                    victim.getCooldowns().addCooldown(ModItems.VOID_LEGGINGS, 60 * 20);
+                    victim.getCooldowns().addCooldown(Identifier.fromNamespaceAndPath(ArtifactMod.MOD_ID, "void_leggings"), 60 * 20);
                 }
             }
             return InteractionResult.PASS;
@@ -196,8 +196,8 @@ public final class ArtifactEvents {
     }
 
     private static void restoreFallenHealthBonus(ServerPlayer player) {
-        if (player.getServer() == null) return;
-        LegendaryRitualData data = LegendaryRitualData.get(player.getServer());
+        if (player.level().getServer() == null) return;
+        LegendaryRitualData data = LegendaryRitualData.get(player.level().getServer());
         int fed = parseInt(data.getValue("fallen_apples:" + player.getUUID()));
         applyFallenHealthBonus(player, fed / 8.0);
     }
@@ -214,7 +214,7 @@ public final class ArtifactEvents {
     }
 
     private static void accelerateNearbyPlants(net.minecraft.server.level.ServerLevel world, Player player) {
-        int randomTickSpeed = world.getGameRules().getInt(GameRules.RULE_RANDOMTICKING);
+        int randomTickSpeed = world.getGameRules().get(GameRules.RANDOM_TICK_SPEED);
         if (randomTickSpeed <= 0) return;
         float extraChancePerBlock = Math.min(1.0F, randomTickSpeed * 20.0F / 4096.0F * 0.5F);
         BlockPos center = BlockPos.containing(player.getX(), player.getY(), player.getZ());

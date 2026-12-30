@@ -17,6 +17,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
@@ -136,15 +137,16 @@ public class ArtifactItem extends Item {
             return;
         }
 
-        if (player.getCooldowns().isOnCooldown(ModItems.LUNCHBOX)) return;
+        if (player.getCooldowns().isOnCooldown(cooldownId("lunchbox"))) return;
         if (foodId.isEmpty() || storedCount < 3) {
             player.displayClientMessage(net.minecraft.network.chat.Component.literal(
                     "В ланч-боксе должно быть минимум 3 единицы еды. Зажми Shift и ПКМ с едой во второй руке, чтобы положить её внутрь."), true);
             return;
         }
 
-        ItemStack sample = new ItemStack(BuiltInRegistries.ITEM.get(Identifier.parse(foodId)));
-        if (!sample.has(DataComponents.FOOD) || sample.isEmpty()) {
+        ItemStack sample = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(foodId)));
+        FoodProperties food = sample.get(DataComponents.FOOD);
+        if (food == null || sample.isEmpty()) {
             player.displayClientMessage(net.minecraft.network.chat.Component.literal("Содержимое ланч-бокса повреждено."), true);
             return;
         }
@@ -154,20 +156,20 @@ public class ArtifactItem extends Item {
             return;
         }
         for (int i = 0; i < 3; i++) {
-            player.eat(level, new ItemStack(sample.getItem()));
+            player.getFoodData().eat(food.nutrition(), food.saturation());
         }
         int remaining = storedCount - 3;
         CustomData.update(DataComponents.CUSTOM_DATA, lunchbox, tag -> {
             tag.putInt("count", remaining);
             if (remaining <= 0) tag.remove("food");
         });
-        player.getCooldowns().addCooldown(ModItems.LUNCHBOX, 20 * 20);
+        player.getCooldowns().addCooldown(cooldownId("lunchbox"), 20 * 20);
         player.displayClientMessage(net.minecraft.network.chat.Component.literal(
                 "Ланч-бокс: съедено 3 шт. Осталось: " + remaining), true);
     }
 
     private static void teleportForward(Level level, Player player, double distance) {
-        if (player.getCooldowns().isOnCooldown(ModItems.EDGE_AMULET)) return;
+        if (player.getCooldowns().isOnCooldown(cooldownId("edge_amulet"))) return;
         Vec3 start = player.position();
         Vec3 direction = player.getLookAngle().normalize();
         for (double d = distance; d >= 1.0; d -= 0.5) {
@@ -177,7 +179,7 @@ public class ArtifactItem extends Item {
                     && level.getBlockState(feet.above()).isAir()
                     && !level.getBlockState(feet.below()).isAir()) {
                 player.teleportTo(candidate.x, feet.getY(), candidate.z);
-                player.getCooldowns().addCooldown(ModItems.EDGE_AMULET, 60 * 20);
+                player.getCooldowns().addCooldown(cooldownId("edge_amulet"), 60 * 20);
                 particles(level, candidate, ParticleTypes.PORTAL, 35);
                 return;
             }
@@ -186,7 +188,7 @@ public class ArtifactItem extends Item {
     }
 
     private static void rubicon(Player player) {
-        if (player.getCooldowns().isOnCooldown(ModItems.RUBICON)) return;
+        if (player.getCooldowns().isOnCooldown(cooldownId("rubicon"))) return;
         List<MobEffectInstance> effects = List.of(
                 new MobEffectInstance(MobEffects.STRENGTH, 15 * 20, 1),
                 new MobEffectInstance(MobEffects.REGENERATION, 15 * 20, 1),
@@ -194,18 +196,18 @@ public class ArtifactItem extends Item {
                 new MobEffectInstance(MobEffects.SPEED, 15 * 20, 1)
         );
         player.addEffect(effects.get(ThreadLocalRandom.current().nextInt(effects.size())));
-        player.getCooldowns().addCooldown(ModItems.RUBICON, 45 * 20);
+        player.getCooldowns().addCooldown(cooldownId("rubicon"), 45 * 20);
     }
 
     private static void poseidonPulse(Level level, Player player) {
-        if (player.getCooldowns().isOnCooldown(ModItems.POSEIDON_CROWN)) return;
+        if (player.getCooldowns().isOnCooldown(cooldownId("poseidon_crown"))) return;
         ArtifactEvents.startPoseidonPulse(player);
-        player.getCooldowns().addCooldown(ModItems.POSEIDON_CROWN, 100 * 20);
+        player.getCooldowns().addCooldown(cooldownId("poseidon_crown"), 100 * 20);
         particles(level, player.position(), ParticleTypes.BUBBLE, 50);
     }
 
     private static void harvest(Level level, Player player) {
-        if (player.getCooldowns().isOnCooldown(ModItems.FALLEN_CHESTPLATE)) return;
+        if (player.getCooldowns().isOnCooldown(cooldownId("fallen_chestplate"))) return;
         int hit = 0;
         for (Player target : level.players()) {
             if (target != player && target.distanceTo(player) <= 5.0) {
@@ -214,12 +216,12 @@ public class ArtifactItem extends Item {
             }
         }
         if (hit > 0) player.heal(hit * 2.0F);
-        player.getCooldowns().addCooldown(ModItems.FALLEN_CHESTPLATE, 290 * 20);
+        player.getCooldowns().addCooldown(cooldownId("fallen_chestplate"), 290 * 20);
         particles(level, player.position(), ParticleTypes.SOUL, 65);
     }
 
     private static void voidStrike(Level level, Player player) {
-        if (player.getCooldowns().isOnCooldown(ModItems.VOID_LEGGINGS)) return;
+        if (player.getCooldowns().isOnCooldown(cooldownId("void_leggings"))) return;
         Vec3 look = player.getLookAngle().normalize();
         Player target = null;
         double best = 16.0;
@@ -241,19 +243,23 @@ public class ArtifactItem extends Item {
         if (!level.getBlockState(pos).isAir() || !level.getBlockState(pos.above()).isAir()) return;
         player.teleportTo(behind.x, behind.y, behind.z);
         target.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 3 * 20, 0));
-        player.getCooldowns().addCooldown(ModItems.VOID_LEGGINGS, 270 * 20);
+        player.getCooldowns().addCooldown(cooldownId("void_leggings"), 270 * 20);
         particles(level, behind, ParticleTypes.REVERSE_PORTAL, 45);
     }
 
     private static void levitationPulse(Level level, Player player) {
-        if (player.getCooldowns().isOnCooldown(ModItems.ZEPHYRION_BOOTS)) return;
+        if (player.getCooldowns().isOnCooldown(cooldownId("zephyrion_boots"))) return;
         for (Player target : level.players()) {
             if (target != player && target.distanceTo(player) <= 5.0) {
                 target.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 10 * 20, 0));
             }
         }
-        player.getCooldowns().addCooldown(ModItems.ZEPHYRION_BOOTS, 120 * 20);
+        player.getCooldowns().addCooldown(cooldownId("zephyrion_boots"), 120 * 20);
         particles(level, player.position(), ParticleTypes.CLOUD, 55);
+    }
+
+    private static Identifier cooldownId(String id) {
+        return Identifier.fromNamespaceAndPath("artifactmod", id);
     }
 
     private static void particles(Level level, Vec3 pos, net.minecraft.core.particles.ParticleOptions type, int count) {

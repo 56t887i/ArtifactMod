@@ -35,7 +35,7 @@ public final class LegendaryRitualData extends SavedData {
     }
 
     public static LegendaryRitualData get(MinecraftServer server) {
-        return server.getDataStorage().computeIfAbsent(TYPE);
+        return server.overworld().getDataStorage().computeIfAbsent(TYPE);
     }
 
     public String getValue(String key) {

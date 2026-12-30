@@ -17,6 +17,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -148,14 +149,33 @@ public final class ArtifactEvents {
 
             if (hasItem(victim, ModItems.VOID_LEGGINGS)
                     && !victim.getCooldowns().isOnCooldown(ModItems.VOID_LEGGINGS)) {
-                double angle = world.random.nextDouble() * Math.PI * 2.0;
-                double radius = 3.0 + world.random.nextDouble() * 7.0;
-                attacker.teleportTo(victim.getX() + Math.cos(angle) * radius, victim.getY(),
-                        victim.getZ() + Math.sin(angle) * radius);
-                victim.getCooldowns().addCooldown(ModItems.VOID_LEGGINGS, 60 * 20);
+                if (teleportAttackerSafely(world, victim, attacker)) {
+                    victim.getCooldowns().addCooldown(ModItems.VOID_LEGGINGS, 60 * 20);
+                }
             }
             return InteractionResult.PASS;
         });
+    }
+
+
+    private static boolean teleportAttackerSafely(net.minecraft.world.level.Level world, Player victim, Entity attacker) {
+        for (int attempt = 0; attempt < 16; attempt++) {
+            double angle = world.random.nextDouble() * Math.PI * 2.0;
+            double radius = 3.0 + world.random.nextDouble() * 7.0;
+            double x = victim.getX() + Math.cos(angle) * radius;
+            double z = victim.getZ() + Math.sin(angle) * radius;
+            for (int dy = 2; dy >= -2; dy--) {
+                BlockPos feet = BlockPos.containing(x, victim.getY() + dy, z);
+                BlockState floor = world.getBlockState(feet.below());
+                if (world.getBlockState(feet).isAir()
+                        && world.getBlockState(feet.above()).isAir()
+                        && !floor.isAir() && floor.getFluidState().isEmpty()) {
+                    attacker.teleportTo(x, feet.getY(), z);
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static String equippedLegendaryId(Player player) {

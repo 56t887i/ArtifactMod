@@ -8,7 +8,7 @@ Fabric mod for Minecraft **1.21.11**. Java 21.
 - JDK 21
 - Fabric Loader 0.20.1+
 - Fabric API 0.141.7+1.21.11
-- Fabric Loom 1.20-SNAPSHOT
+- Fabric Loom 1.14.8
 
 Open this repository as a Gradle project. Run the Minecraft client from the Gradle runClient task. Build the distributable mod with gradle build; the remapped jar is produced in build/libs/.
 

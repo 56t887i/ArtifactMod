@@ -5,6 +5,12 @@ import java.util.concurrent.ThreadLocalRandom;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -36,8 +42,7 @@ public class ArtifactItem extends Item {
         switch (artifactId) {
             case "edge_amulet" -> teleportForward(level, player, 10.0);
             case "rubicon" -> rubicon(player);
-            case "lunchbox" -> player.displayClientMessage(
-                    net.minecraft.network.chat.Component.literal("Ланч-бокс: интерфейс хранения еды ещё не подключён."), true);
+            case "lunchbox" -> useLunchbox(level, player, hand);
             case "poseidon_crown" -> poseidonPulse(level, player);
             case "fallen_chestplate" -> harvest(level, player);
             case "void_leggings" -> voidStrike(level, player);
@@ -45,6 +50,69 @@ public class ArtifactItem extends Item {
             default -> { return InteractionResult.PASS; }
         }
         return InteractionResult.SUCCESS;
+    }
+
+    private void useLunchbox(Level level, Player player, InteractionHand hand) {
+        ItemStack lunchbox = player.getItemInHand(hand);
+        ItemStack otherHand = player.getItemInHand(hand == InteractionHand.MAIN_HAND
+                ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
+        CompoundTag stored = lunchbox.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        String foodId = stored.getStringOr("food", "");
+        int storedCount = stored.getIntOr("count", 0);
+
+        // Sneak + use with food in the other hand deposits food into the box.
+        if (player.isShiftKeyDown() && otherHand.has(DataComponents.FOOD)) {
+            Item foodItem = otherHand.getItem();
+            String incomingId = BuiltInRegistries.ITEM.getKey(foodItem).toString();
+            if (!foodId.isEmpty() && !foodId.equals(incomingId)) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                        "В ланч-боксе уже хранится другой вид еды. Сначала опустоши его."), true);
+                return;
+            }
+            int space = 64 - storedCount;
+            int moved = Math.min(space, otherHand.getCount());
+            if (moved <= 0) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal("Ланч-бокс заполнен."), true);
+                return;
+            }
+            otherHand.shrink(moved);
+            final int newCount = storedCount + moved;
+            CustomData.update(DataComponents.CUSTOM_DATA, lunchbox, tag -> {
+                tag.putString("food", incomingId);
+                tag.putInt("count", newCount);
+            });
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                    "В ланч-боксе: " + otherHand.getHoverName().getString() + " ×" + newCount), true);
+            return;
+        }
+
+        if (player.getCooldowns().isOnCooldown(this)) return;
+        if (foodId.isEmpty() || storedCount < 3) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                    "В ланч-боксе должно быть минимум 3 единицы еды. Зажми Shift и ПКМ с едой во второй руке, чтобы положить её внутрь."), true);
+            return;
+        }
+
+        Identifier id = Identifier.parse(foodId);
+        Item foodItem = BuiltInRegistries.ITEM.get(id);
+        ItemStack sample = new ItemStack(foodItem);
+        FoodProperties food = sample.get(DataComponents.FOOD);
+        if (food == null || sample.isEmpty()) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal("Содержимое ланч-бокса повреждено."), true);
+            return;
+        }
+
+        for (int i = 0; i < 3; i++) {
+            player.getFoodData().eat(food.nutrition(), food.saturation());
+        }
+        final int remaining = storedCount - 3;
+        CustomData.update(DataComponents.CUSTOM_DATA, lunchbox, tag -> {
+            tag.putInt("count", remaining);
+            if (remaining <= 0) tag.remove("food");
+        });
+        player.getCooldowns().addCooldown(this, 20 * 20);
+        player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                "Ланч-бокс: съедено 3 шт. Осталось: " + remaining), true);
     }
 
     private void teleportForward(Level level, Player player, double distance) {

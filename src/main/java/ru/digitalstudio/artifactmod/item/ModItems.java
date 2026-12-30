@@ -1,0 +1,71 @@
+package ru.digitalstudio.artifactmod.item;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.function.Function;
+
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+
+import ru.digitalstudio.artifactmod.ArtifactMod;
+
+public final class ModItems {
+    private static final Map<String, Item> ALL = new LinkedHashMap<>();
+
+    public static final Item IRON_PLATE = register("iron_plate", Item::new);
+    public static final Item TEMPERED_LEATHER = register("tempered_leather", Item::new);
+    public static final Item AMULET_BASE = register("amulet_base", Item::new);
+    public static final Item FARMING_GLOSSARY = register("farming_glossary", Item::new);
+    public static final Item ETERNAL_EYE = register("eternal_eye", Item::new);
+    public static final Item ALCHEMY_GLOSSARY = register("alchemy_glossary", Item::new);
+    public static final Item MONSTER_CORE = register("monster_core", Item::new);
+    public static final Item LIVING_FLESH_BLOCK = register("living_flesh_block", Item::new);
+
+    public static final Item BLACKSMITH_GAUNTLETS = artifact("blacksmith_gauntlets");
+    public static final Item FERTILITY_AMULET = artifact("fertility_amulet");
+    public static final Item LUNCHBOX = artifact("lunchbox");
+    public static final Item EDGE_AMULET = artifact("edge_amulet");
+
+    public static final Item RUBICON = artifact("rubicon");
+    public static final Item MONSTER_AMULET = artifact("monster_amulet");
+
+    public static final Item POSEIDON_CROWN = artifact("poseidon_crown");
+    public static final Item FALLEN_CHESTPLATE = artifact("fallen_chestplate");
+    public static final Item VOID_LEGGINGS = artifact("void_leggings");
+    public static final Item ZEPHYRION_BOOTS = artifact("zephyrion_boots");
+
+    private ModItems() {}
+
+    private static Item artifact(String id) {
+        return register(id, properties -> new ArtifactItem(properties, id));
+    }
+
+    private static Item register(String name, Function<Item.Properties, Item> factory) {
+        Identifier identifier = Identifier.fromNamespaceAndPath(ArtifactMod.MOD_ID, name);
+        ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, identifier);
+        Item item = factory.apply(new Item.Properties().setId(key).stacksTo(1));
+        Registry.register(BuiltInRegistries.ITEM, key, item);
+        ALL.put(name, item);
+        return item;
+    }
+
+    public static void initialize() {
+        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.INGREDIENTS).register(entries -> {
+            ALL.values().forEach(entries::accept);
+        });
+    }
+
+    public static Item byId(String id) {
+        return ALL.get(id);
+    }
+
+    public static Map<String, Item> all() {
+        return Map.copyOf(ALL);
+    }
+}

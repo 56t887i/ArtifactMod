@@ -12,6 +12,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.SlotAccess;
@@ -106,6 +110,7 @@ public final class PedestalBlock extends Block {
         String ritualKey = "ritual:" + artifactId;
 
         if ("true".equals(data.getValue(claimedKey))) {
+            updateHologramLine(level, pos, 0, Component.literal("Уже создано: " + displayName).withStyle(ChatFormatting.RED));
             player.displayClientMessage(Component.literal(displayName + " уже создан. Второго экземпляра не будет.")
                     .withStyle(ChatFormatting.RED), true);
             return InteractionResult.CONSUME;
@@ -129,6 +134,9 @@ public final class PedestalBlock extends Block {
             long remaining = CRAFT_TIME_MS - (System.currentTimeMillis() - startedAt);
             if (remaining > 0) {
                 long seconds = (remaining + 999L) / 1000L;
+                updateHologramLine(level, pos, 0, Component.literal("Создаётся: " + displayName
+                        + " (" + (seconds / 60) + ":" + String.format("%02d", seconds % 60) + ")")
+                        .withStyle(ChatFormatting.GOLD));
                 player.displayClientMessage(Component.literal("Создание " + displayName + ": осталось "
                         + (seconds / 60) + " мин. " + (seconds % 60) + " сек.")
                         .withStyle(ChatFormatting.YELLOW), true);
@@ -145,6 +153,8 @@ public final class PedestalBlock extends Block {
             // Claim is persisted before delivery: a full inventory or disconnect cannot create a second copy.
             data.putValue(claimedKey, "true");
             data.removeValue(ritualKey);
+            updateHologramLine(level, pos, 0, Component.literal("Создано: " + displayName).withStyle(ChatFormatting.GREEN));
+            playRitualEffects(level, pos, true);
             ItemStack reward = new ItemStack(artifact);
             if (!player.getInventory().add(reward)) {
                 player.drop(reward, false);
@@ -191,12 +201,25 @@ public final class PedestalBlock extends Block {
         }
 
         data.putValue(ritualKey, "started|" + System.currentTimeMillis() + "|" + player.getUUID());
+        updateHologramLine(level, pos, 0, Component.literal("Создаётся: " + displayName).withStyle(ChatFormatting.GOLD));
+        playRitualEffects(level, pos, false);
         player.displayClientMessage(Component.literal("Ритуал начался. Вернись через 5 минут и нажми ПКМ по пьедесталу.")
                 .withStyle(ChatFormatting.GREEN), false);
         server.getPlayerList().broadcastSystemMessage(
                 Component.literal("Начато создание легендарного предмета: " + displayName)
                         .withStyle(ChatFormatting.LIGHT_PURPLE), false);
         return InteractionResult.CONSUME;
+    }
+
+
+    private static void playRitualEffects(Level level, BlockPos pos, boolean complete) {
+        level.playSound(null, pos, complete ? SoundEvents.BEACON_POWER_SELECT : SoundEvents.BEACON_ACTIVATE,
+                SoundSource.BLOCKS, 1.0F, complete ? 1.2F : 0.8F);
+        if (level instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(complete ? ParticleTypes.TOTEM_OF_UNDYING : ParticleTypes.ENCHANT,
+                    pos.getX() + 0.5, pos.getY() + 1.4, pos.getZ() + 0.5,
+                    complete ? 55 : 35, 0.7, 0.8, 0.7, 0.08);
+        }
     }
 
     private static Item resolveItem(String id) {

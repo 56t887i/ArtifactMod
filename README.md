@@ -44,6 +44,8 @@ This is an in-progress development build, not a production release.
 
 Implemented in this revision:
 - Blacksmith Gauntlets reduce the anvil experience-level cost by 50%.
+- Fertility Amulet grants an additional 50% random-tick growth attempts to plants within 10 blocks and prevents the owner from trampling farmland.
+- Loot-table injection adds ordinary artifacts to selected existing vanilla structure chests; no new dungeons are generated.
 - Four distinct pedestal blocks and block items.
 - Ingredient checklist with per-player red/green status in chat.
 - Five-minute crafting ritual, ingredient consumption, world-wide announcement, restart-safe timer, and one claimed copy per legendary item across dimensions.
@@ -54,8 +56,8 @@ Still required:
 - Persistent armor ownership/unique identifiers robust against admin commands and external duplication.
 - Full passive/active armor effects, including the Fallen Chestplate permanent health progression.
 - Lunchbox storage and exact three-food instant consumption.
-- Fertility growth/farmland protection.
-- Loot-table injection for ordinary artifacts into existing vanilla dungeon/structure chests.
+
+
 - Remaining crafting recipe validation, custom textures/models/sounds, and dedicated-server/LAN testing.
 
 Do not deploy this snapshot to a production SMP until the remaining systems and multiplayer tests are complete.

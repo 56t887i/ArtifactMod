@@ -79,7 +79,6 @@ public final class PedestalBlock extends Block {
         stand.setPos(pos.getX() + 0.5, pos.getY() + 2.0 + index * 0.24, pos.getZ() + 0.5);
         stand.setNoGravity(true);
         stand.setInvisible(true);
-        stand.setMarker(true);
         stand.setInvulnerable(true);
         stand.setSilent(true);
         stand.setCustomName(text);

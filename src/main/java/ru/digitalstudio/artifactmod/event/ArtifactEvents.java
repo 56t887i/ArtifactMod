@@ -139,7 +139,7 @@ public final class ArtifactEvents {
             if (world.isClientSide() || !(entity instanceof Player victim)) return InteractionResult.PASS;
 
             if (hasItem(victim, ModItems.MONSTER_AMULET)
-                    && !victim.getCooldowns().isOnCooldown(Identifier.fromNamespaceAndPath(ArtifactMod.MOD_ID, "monster_amulet"))) {
+                    && !victim.getCooldowns().isOnCooldown(new ItemStack(ModItems.MONSTER_AMULET))) {
                 int roll = world.random.nextInt(3);
                 attacker.addEffect(new MobEffectInstance(
                         roll == 0 ? MobEffects.WEAKNESS : roll == 1 ? MobEffects.NAUSEA : MobEffects.HUNGER,
@@ -148,7 +148,7 @@ public final class ArtifactEvents {
             }
 
             if (hasItem(victim, ModItems.VOID_LEGGINGS)
-                    && !victim.getCooldowns().isOnCooldown(Identifier.fromNamespaceAndPath(ArtifactMod.MOD_ID, "void_leggings"))) {
+                    && !victim.getCooldowns().isOnCooldown(new ItemStack(ModItems.VOID_LEGGINGS))) {
                 if (teleportAttackerSafely(world, victim, attacker)) {
                     victim.getCooldowns().addCooldown(Identifier.fromNamespaceAndPath(ArtifactMod.MOD_ID, "void_leggings"), 60 * 20);
                 }

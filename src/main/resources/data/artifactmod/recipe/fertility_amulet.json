@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "artifactmod:amulet_base"
+    },
+    {
+      "item": "artifactmod:farming_glossary"
+    }
+  ],
+  "result": {
+    "id": "artifactmod:fertility_amulet",
+    "count": 1
+  }
+}

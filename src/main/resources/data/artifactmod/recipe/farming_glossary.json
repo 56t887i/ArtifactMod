@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    ".W.",
+    "CBP",
+    ".R."
+  ],
+  "key": {
+    "W": {
+      "item": "minecraft:wheat"
+    },
+    "C": {
+      "item": "minecraft:beetroot"
+    },
+    "B": {
+      "item": "minecraft:book"
+    },
+    "P": {
+      "item": "minecraft:potato"
+    },
+    "R": {
+      "item": "minecraft:carrot"
+    }
+  },
+  "result": {
+    "id": "artifactmod:farming_glossary",
+    "count": 1
+  }
+}

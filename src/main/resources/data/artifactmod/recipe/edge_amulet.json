@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "artifactmod:amulet_base"
+    },
+    {
+      "item": "artifactmod:eternal_eye"
+    }
+  ],
+  "result": {
+    "id": "artifactmod:edge_amulet",
+    "count": 1
+  }
+}

@@ -24,7 +24,7 @@ They are available in the Ingredients creative tab. No crafting recipe for the p
 
 Each pedestal displays its matching legendary item floating above it and a holographic ingredient list. Right-clicking it with either an empty or occupied hand checks the player's inventory. Available requirements turn green; missing requirements turn red. The status lines are also sent to the interacting player.
 
-When every requirement is present, the same right-click consumes all ingredients and starts a five-minute ritual. The global ritual and claim state is saved in Overworld SavedData, so it survives restarts and is shared across dimensions. Particles and the hologram show ritual stages. After five minutes, right-click the pedestal again to receive the item. The first successful claimant is recorded as owner and locks that legendary type globally, preventing another copy from being crafted through the pedestal. Each reward receives a unique serial; duplicate serials found in player inventories are removed. If the inventory is full, the reward drops at the claimant's position.
+When every requirement is present, the same right-click consumes all ingredients and starts a five-minute ritual. The global ritual and claim state is saved in Overworld SavedData, so it survives restarts and is shared across dimensions. Particles and the hologram show ritual stages. After five minutes, right-click the pedestal again to receive the item. The first successful claimant is recorded as owner and locks that legendary type globally, preventing another copy from being crafted through the pedestal. Each reward receives a unique serial; duplicate or invalid serials found in player inventories and dropped item entities in loaded worlds are removed. If the inventory is full, the reward drops at the claimant's position.
 
 ### Legendary ingredient requirements
 
@@ -40,7 +40,7 @@ When every requirement is present, the same right-click consumes all ingredients
 - Right-click a legendary armor item in hand to equip it.
 - While wearing a legendary armor piece, press its separately configurable ability key: G (Poseidon), H (Fallen), J (Void), K (Zephyrion). Change these keys in Controls.
 - To feed the Fallen Chestplate, right-click with a Golden Apple while wearing it or while it is in the offhand. Every 8 apples permanently grant the player +0.5 heart of maximum health.
-- To load the Lunchbox, hold it in the main hand and sneak + right-click with food in the offhand. It stores up to 64 pieces of one food type. Right-click the Lunchbox to instantly eat 3 stored pieces; cooldown 20 seconds.
+- To load the Lunchbox, hold it in the main hand and sneak + right-click with food in the offhand. It stores up to 64 pieces of one food type. Right-click the Lunchbox to eat up to 3 stored pieces using vanilla food effects; cooldown 20 seconds. Sneak + right-click with the other hand empty to retrieve leftovers.
 
 ## Implemented systems
 
@@ -59,4 +59,4 @@ When every requirement is present, the same right-click consumes all ingredients
 
 The Gradle CI build has passed on the current implementation line. Dedicated-server and LAN gameplay testing has not yet been completed, so this is a build-verified development snapshot, not a fully play-tested release.
 
-Remaining polish includes custom item/armor textures and original sounds. Duplicate serial detection currently scans player inventories; it is not an absolute anti-duplication system against hidden copies in unopened containers, administrator commands, or external mods.
+Remaining polish includes custom item/armor textures and original sounds. Duplicate serial detection scans online player inventories and dropped item entities in loaded worlds. It does not inspect unopened container inventories, offline player data, administrator-created copies, or items created by external mods.

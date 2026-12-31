@@ -21,7 +21,7 @@ public abstract class PoseidonLavaFogMixin {
     private void artifactmod$removeLavaFog(FogData fog, Camera camera, ClientLevel level,
                                            float partialTick, DeltaTracker deltaTracker, CallbackInfo ci) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || camera.getEntity() != minecraft.player
+        if (minecraft.player == null || minecraft.getCameraEntity() != minecraft.player
                 || !minecraft.player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.POSEIDON_CROWN)) {
             return;
         }

@@ -194,6 +194,7 @@ public final class PedestalBlock extends Block {
             String serial = UUID.randomUUID().toString();
             CustomData.update(DataComponents.CUSTOM_DATA, reward, tag -> tag.putString("artifactmod_serial", serial));
             data.putValue("issued:" + artifactId, serial);
+            data.putValue("owner:" + artifactId, player.getUUID().toString());
             data.putValue(claimedKey, "true");
             data.removeValue(ritualKey);
             updateHologramLine(level, pos, 0, Component.literal("Создано: " + displayName).withStyle(ChatFormatting.GREEN));

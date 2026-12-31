@@ -127,11 +127,13 @@ public class ArtifactItem extends Item {
                 return;
             }
             otherHand.shrink(moved);
+            player.getInventory().setChanged();
             int newCount = storedCount + moved;
             CustomData.update(DataComponents.CUSTOM_DATA, lunchbox, tag -> {
                 tag.putString("food", incomingId);
                 tag.putInt("count", newCount);
             });
+            player.getInventory().setChanged();
             player.displayClientMessage(net.minecraft.network.chat.Component.literal(
                     "В ланч-боксе: " + foodName + " ×" + newCount), true);
             return;
@@ -163,6 +165,7 @@ public class ArtifactItem extends Item {
             tag.putInt("count", remaining);
             if (remaining <= 0) tag.remove("food");
         });
+        player.getInventory().setChanged();
         player.getCooldowns().addCooldown(new ItemStack(ModItems.LUNCHBOX), 20 * 20);
         player.displayClientMessage(net.minecraft.network.chat.Component.literal(
                 "Ланч-бокс: съедено 3 шт. Осталось: " + remaining), true);

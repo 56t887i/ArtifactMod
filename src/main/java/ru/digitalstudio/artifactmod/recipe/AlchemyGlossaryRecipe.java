@@ -3,11 +3,10 @@ package ru.digitalstudio.artifactmod.recipe;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
+import ru.digitalstudio.artifactmod.item.ModPotions;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -44,18 +43,16 @@ public final class AlchemyGlossaryRecipe extends CustomRecipe {
                 && input.getItem(2).isEmpty()
                 && potionMatches(input.getItem(3), "strong_regeneration")
                 && input.getItem(4).is(Items.BOOK)
-                && potionMatches(input.getItem(5), "fire_resistance")
+                && potionMatches(input.getItem(5), ModPotions.STRONG_FIRE_RESISTANCE.value())
                 && input.getItem(6).isEmpty()
                 && potionMatches(input.getItem(7), "strong_swiftness")
                 && input.getItem(8).isEmpty();
     }
 
-    private static boolean potionMatches(ItemStack stack, String potionId) {
+    private static boolean potionMatches(ItemStack stack, Potion expected) {
         if (!stack.is(Items.POTION)) return false;
         PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
         if (contents == null) return false;
-        Potion expected = BuiltInRegistries.POTION.getValue(
-                Identifier.fromNamespaceAndPath("minecraft", potionId));
         return contents.potion().map(holder -> holder.value() == expected).orElse(false)
                 && contents.customEffects().isEmpty();
     }

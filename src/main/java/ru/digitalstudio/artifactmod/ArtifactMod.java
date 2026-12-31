@@ -4,6 +4,7 @@ import net.fabricmc.api.ModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import ru.digitalstudio.artifactmod.item.ModItems;
+import ru.digitalstudio.artifactmod.item.ModPotions;
 import ru.digitalstudio.artifactmod.block.ModBlocks;
 import ru.digitalstudio.artifactmod.event.ArtifactEvents;
 import ru.digitalstudio.artifactmod.loot.ArtifactLootTables;
@@ -22,6 +23,7 @@ public class ArtifactMod implements ModInitializer {
     @Override
     public void onInitialize() {
         ModItems.initialize();
+        ModPotions.initialize();
         AlchemyGlossaryRecipe.register();
         PayloadTypeRegistry.playC2S().register(ActivateLegendaryPayload.TYPE, ActivateLegendaryPayload.STREAM_CODEC);
         ServerPlayNetworking.registerGlobalReceiver(ActivateLegendaryPayload.TYPE, (payload, context) ->

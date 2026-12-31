@@ -80,7 +80,7 @@ public final class PedestalBlock extends Block {
 
     private void createTextLine(Level level, BlockPos pos, int index, Component text) {
         TextDisplay stand = new TextDisplay(EntityType.TEXT_DISPLAY, level);
-        stand.setPos(pos.getX() + 0.5, pos.getY() + 2.1 + index * 0.28, pos.getZ() + 0.5);
+        stand.setPos(pos.getX() + 0.5, pos.getY() + 2.1 + index * 0.5, pos.getZ() + 0.5);
         stand.setNoGravity(true);
         stand.setInvisible(true);
         stand.setInvulnerable(true);

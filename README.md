@@ -38,7 +38,7 @@ When every requirement is present, the same right-click consumes all ingredients
 ## Controls
 
 - Right-click a legendary armor item in hand to equip it.
-- While wearing a legendary armor piece, sneak + right-click with another held item to activate its ability.
+- While wearing a legendary armor piece, press its separately configurable ability key: G (Poseidon), H (Fallen), J (Void), K (Zephyrion). Change these keys in Controls.
 - To feed the Fallen Chestplate, right-click with a Golden Apple while wearing it or while it is in the offhand. Every 8 apples permanently grant the player +0.5 heart of maximum health.
 - To load the Lunchbox, hold it in the main hand and sneak + right-click with food in the offhand. It stores up to 64 pieces of one food type. Right-click the Lunchbox to instantly eat 3 stored pieces; cooldown 20 seconds.
 
@@ -47,13 +47,13 @@ When every requirement is present, the same right-click consumes all ingredients
 - Four distinct legendary pedestal blocks, floating artifact display, holographic ingredient list, red/green ingredient checks, five-minute restart-safe ritual, global announcement, recorded claimant, and one pedestal-claimed copy per legendary type.
 - Legendary armor equipment slots and armor stats based on netherite. Poseidon's Crown removes lava fog client-side and grants underwater breathing/vision; Zephyrion grants Speed II; Monster Amulet suppresses Overworld mob targeting and retaliates with a random debuff; Void Leggings teleport attackers away and support the targeted back-teleport; active abilities and cooldowns are implemented.
 - Fallen Chestplate golden-apple progression is saved per player and restored on join/respawn. Worn legendary armor drops on death even if keepInventory is enabled.
-- Unique serials are attached to pedestal-created legendary items; duplicate serials in player inventories are removed.
+- Unique serials are attached to pedestal-created legendary items; duplicate/invalid serials in player inventories and dropped item entities in loaded worlds are removed. Containers in unloaded chunks are not scanned.
 - Blacksmith Gauntlets reduce anvil level cost by 50%.
 - Fertility Amulet adds extra plant random ticks within 10 blocks and prevents the owner from trampling farmland.
 - Lunchbox storage and instant triple consumption.
 - Living Flesh is a real placeable block.
 - Ordinary artifacts are injected into selected existing vanilla structure loot tables. No new dungeons or structures are generated.
-- Alchemy Glossary recipe checks the specified stronger potion contents, including a custom Fire Resistance II potion effect.
+- Alchemy Glossary recipe checks the specified stronger potion contents. Fire Resistance II is brewed by adding Glowstone Dust to a regular Fire Resistance potion.
 
 ## Remaining work / test status
 

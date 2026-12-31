@@ -192,8 +192,14 @@ public final class ArtifactEvents {
                 playerVictim.getCooldowns().addCooldown(new ItemStack(ModItems.MONSTER_AMULET), 60 * 20);
             }
 
-            // Void Leggings protect any living wearer, not only players.
-            if (victim instanceof LivingEntity wearer
+            // Players use the visible item cooldown; mobs use an entity UUID cooldown.
+            if (victim instanceof Player playerVictim
+                    && playerVictim.getItemBySlot(EquipmentSlot.LEGS).is(ModItems.VOID_LEGGINGS)) {
+                if (!playerVictim.getCooldowns().isOnCooldown(new ItemStack(ModItems.VOID_LEGGINGS))
+                        && teleportAttackerSafely(victim.level(), playerVictim, attacker)) {
+                    playerVictim.getCooldowns().addCooldown(new ItemStack(ModItems.VOID_LEGGINGS), 60 * 20);
+                }
+            } else if (victim instanceof LivingEntity wearer
                     && wearer.getItemBySlot(EquipmentSlot.LEGS).is(ModItems.VOID_LEGGINGS)) {
                 long now = victim.level().getGameTime();
                 long nextUse = VOID_DEFENSE_COOLDOWNS.getOrDefault(wearer.getUUID(), 0L);
@@ -300,6 +306,25 @@ public final class ArtifactEvents {
                 } else if (stack.getCount() > 1) {
                     stack.setCount(1);
                     player.getInventory().setChanged();
+                }
+            }
+        }
+
+        // Validate loaded dropped items too; containers in unloaded chunks are intentionally untouched.
+        for (net.minecraft.server.level.ServerLevel level : server.getAllLevels()) {
+            for (Entity entity : level.getAllEntities()) {
+                if (!(entity instanceof net.minecraft.world.entity.item.ItemEntity itemEntity)) continue;
+                ItemStack stack = itemEntity.getItem();
+                String artifactId = legendaryArtifactId(stack);
+                if (artifactId == null) continue;
+                String expectedSerial = data.getValue("issued:" + artifactId);
+                if (expectedSerial == null) continue;
+                String serial = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)
+                        .copyTag().getStringOr("artifactmod_serial", "");
+                if (!expectedSerial.equals(serial) || !seenSerials.add(serial)) {
+                    itemEntity.discard();
+                } else if (stack.getCount() > 1) {
+                    stack.setCount(1);
                 }
             }
         }

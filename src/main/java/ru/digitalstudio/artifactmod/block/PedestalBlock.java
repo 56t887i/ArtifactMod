@@ -96,7 +96,6 @@ public final class PedestalBlock extends Block {
         TextDisplay stand = new TextDisplay(EntityType.TEXT_DISPLAY, level);
         stand.setPos(pos.getX() + 0.5, pos.getY() + 2.1 + index * 0.5, pos.getZ() + 0.5);
         stand.setNoGravity(true);
-        stand.setInvisible(true);
         stand.setInvulnerable(true);
         stand.setSilent(true);
         TextDisplayAccessor accessor = (TextDisplayAccessor) stand;

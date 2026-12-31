@@ -2,6 +2,8 @@ package ru.digitalstudio.artifactmod.recipe;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -47,6 +49,12 @@ public final class AlchemyGlossaryRecipe extends CustomRecipe {
                 && input.getItem(6).isEmpty()
                 && potionMatches(input.getItem(7), "strong_swiftness")
                 && input.getItem(8).isEmpty();
+    }
+
+    private static boolean potionMatches(ItemStack stack, String potionId) {
+        Potion expected = BuiltInRegistries.POTION.getValue(
+                Identifier.fromNamespaceAndPath("minecraft", potionId));
+        return expected != null && potionMatches(stack, expected);
     }
 
     private static boolean potionMatches(ItemStack stack, Potion expected) {

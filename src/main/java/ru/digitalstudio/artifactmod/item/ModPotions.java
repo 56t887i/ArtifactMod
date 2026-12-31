@@ -8,6 +8,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.Potions;
 import ru.digitalstudio.artifactmod.ArtifactMod;
@@ -25,7 +26,7 @@ public final class ModPotions {
 
     public static void initialize() {
         FabricBrewingRecipeRegistryBuilder.BUILD.register(builder ->
-                builder.registerPotionRecipe(Potions.FIRE_RESISTANCE, Items.GLOWSTONE_DUST,
+                builder.registerPotionRecipe(Potions.FIRE_RESISTANCE, Ingredient.of(Items.GLOWSTONE_DUST),
                         STRONG_FIRE_RESISTANCE));
     }
 }

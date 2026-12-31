@@ -192,9 +192,18 @@ public final class ArtifactEvents {
             for (int dy = 2; dy >= -2; dy--) {
                 BlockPos feet = BlockPos.containing(x, victim.getY() + dy, z);
                 BlockState floor = world.getBlockState(feet.below());
-                if (world.getBlockState(feet).isAir()
-                        && world.getBlockState(feet.above()).isAir()
-                        && !floor.isAir() && floor.getFluidState().isEmpty()) {
+                BlockState feetState = world.getBlockState(feet);
+                BlockState headState = world.getBlockState(feet.above());
+                if (!floor.blocksMotion() || !floor.getFluidState().isEmpty()
+                        || !feetState.getFluidState().isEmpty() || !headState.getFluidState().isEmpty()) continue;
+                if (floor.is(Blocks.MAGMA_BLOCK) || floor.is(Blocks.CACTUS)
+                        || floor.is(Blocks.CAMPFIRE) || floor.is(Blocks.SOUL_CAMPFIRE)
+                        || floor.is(Blocks.FIRE) || floor.is(Blocks.SOUL_FIRE)) continue;
+                net.minecraft.world.phys.Vec3 destination =
+                        new net.minecraft.world.phys.Vec3(x, feet.getY(), z);
+                net.minecraft.world.phys.AABB movedBox =
+                        attacker.getBoundingBox().move(destination.subtract(attacker.position()));
+                if (world.noCollision(attacker, movedBox)) {
                     attacker.teleportTo(x, feet.getY(), z);
                     return true;
                 }

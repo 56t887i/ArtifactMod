@@ -22,7 +22,9 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.HitResult;
 import ru.digitalstudio.artifactmod.event.ArtifactEvents;
 
 public class ArtifactItem extends Item {
@@ -172,7 +174,13 @@ public class ArtifactItem extends Item {
         if (player.getCooldowns().isOnCooldown(new ItemStack(ModItems.EDGE_AMULET))) return;
         Vec3 eye = player.getEyePosition();
         Vec3 direction = player.getLookAngle().normalize();
-        for (double d = distance; d >= 1.0; d -= 0.25) {
+        var obstruction = level.clip(new ClipContext(eye, eye.add(direction.scale(distance)),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+        double maxDistance = distance;
+        if (obstruction.getType() != HitResult.Type.MISS) {
+            maxDistance = Math.min(distance, eye.distanceTo(obstruction.getLocation()) - 0.75);
+        }
+        for (double d = maxDistance; d >= 1.0; d -= 0.25) {
             Vec3 projected = eye.add(direction.scale(d));
             Vec3 safe = findSafePosition(level, player, projected.x, projected.y, projected.z, 3, 8);
             if (safe == null) continue;

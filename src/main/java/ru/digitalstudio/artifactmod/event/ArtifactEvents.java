@@ -49,6 +49,7 @@ import ru.digitalstudio.artifactmod.item.ModItems;
 public final class ArtifactEvents {
     private static final Map<UUID, Long> POSEIDON_PULSES = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> VOID_DEFENSE_COOLDOWNS = new ConcurrentHashMap<>();
+    private static int duplicateScanCounter = 0;
     private ArtifactEvents() {}
 
     public static void startPoseidonPulse(Player player) {
@@ -56,18 +57,25 @@ public final class ArtifactEvents {
     }
 
     public static void initialize() {
-        ServerTickEvents.END_SERVER_TICK.register(ArtifactEvents::validateLegendaryCopies);
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (++duplicateScanCounter >= 20) {
+                duplicateScanCounter = 0;
+                validateLegendaryCopies(server);
+            }
+        });
         ServerTickEvents.END_WORLD_TICK.register(world -> {
             long now = world.getGameTime();
-            // Legendary passive armor effects apply to every living wearer, including mobs.
-            for (Entity entity : world.getAllEntities()) {
-                if (!(entity instanceof LivingEntity wearer) || !wearer.isAlive()) continue;
-                if (wearer.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.POSEIDON_CROWN)) {
-                    wearer.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 260, 0, true, false));
-                    wearer.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 260, 0, true, false));
-                }
-                if (wearer.getItemBySlot(EquipmentSlot.FEET).is(ModItems.ZEPHYRION_BOOTS)) {
-                    wearer.addEffect(new MobEffectInstance(MobEffects.SPEED, 260, 1, true, false));
+            // Refresh long-duration passive effects once per second for every living wearer, including mobs.
+            if (now % 20L == 0L) {
+                for (Entity entity : world.getAllEntities()) {
+                    if (!(entity instanceof LivingEntity wearer) || !wearer.isAlive()) continue;
+                    if (wearer.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.POSEIDON_CROWN)) {
+                        wearer.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 260, 0, true, false));
+                        wearer.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 260, 0, true, false));
+                    }
+                    if (wearer.getItemBySlot(EquipmentSlot.FEET).is(ModItems.ZEPHYRION_BOOTS)) {
+                        wearer.addEffect(new MobEffectInstance(MobEffects.SPEED, 260, 1, true, false));
+                    }
                 }
             }
             for (ServerPlayer player : world.players()) {
@@ -225,9 +233,9 @@ public final class ArtifactEvents {
                 BlockState headState = world.getBlockState(feet.above());
                 if (!floor.blocksMotion() || !floor.getFluidState().isEmpty()
                         || !feetState.getFluidState().isEmpty() || !headState.getFluidState().isEmpty()) continue;
-                if (floor.is(Blocks.MAGMA_BLOCK) || floor.is(Blocks.CACTUS)
-                        || floor.is(Blocks.CAMPFIRE) || floor.is(Blocks.SOUL_CAMPFIRE)
-                        || floor.is(Blocks.FIRE) || floor.is(Blocks.SOUL_FIRE)) continue;
+                if (!world.isInWorldBounds(feet) || !world.getWorldBorder().isWithinBounds(feet)
+                        || isDangerousTeleportBlock(floor) || isDangerousTeleportBlock(feetState)
+                        || isDangerousTeleportBlock(headState)) continue;
                 net.minecraft.world.phys.Vec3 destination =
                         new net.minecraft.world.phys.Vec3(x, feet.getY(), z);
                 net.minecraft.world.phys.AABB movedBox =
@@ -241,6 +249,14 @@ public final class ArtifactEvents {
         return false;
     }
 
+
+    private static boolean isDangerousTeleportBlock(BlockState state) {
+        return state.is(Blocks.MAGMA_BLOCK) || state.is(Blocks.CACTUS)
+                || state.is(Blocks.CAMPFIRE) || state.is(Blocks.SOUL_CAMPFIRE)
+                || state.is(Blocks.FIRE) || state.is(Blocks.SOUL_FIRE)
+                || state.is(Blocks.SWEET_BERRY_BUSH) || state.is(Blocks.WITHER_ROSE)
+                || state.is(Blocks.POWDER_SNOW);
+    }
 
     private static void tickPedestalRitualEffects(net.minecraft.server.level.ServerLevel world) {
         if (world.getGameTime() % 10L != 0L || world.getServer() == null) return;

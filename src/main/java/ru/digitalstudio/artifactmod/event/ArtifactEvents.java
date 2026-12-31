@@ -205,7 +205,7 @@ public final class ArtifactEvents {
         for (String artifactId : artifactIds) {
             String ritual = data.getValue("ritual:" + artifactId);
             if (ritual == null) continue;
-            String[] parts = ritual.split("\\\\|", -1);
+            String[] parts = ritual.split("\\|", -1);
             if (parts.length < 7 || !world.dimension().identifier().toString().equals(parts[3])) continue;
             long startedAt;
             int x, y, z;

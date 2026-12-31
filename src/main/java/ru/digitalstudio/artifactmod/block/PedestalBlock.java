@@ -17,7 +17,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Display.ItemDisplay;
-import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.Display.TextDisplay;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -75,8 +75,8 @@ public final class PedestalBlock extends Block {
     }
 
     private void createTextLine(Level level, BlockPos pos, int index, Component text) {
-        ArmorStand stand = new ArmorStand(EntityType.ARMOR_STAND, level);
-        stand.setPos(pos.getX() + 0.5, pos.getY() + 2.0 + index * 0.24, pos.getZ() + 0.5);
+        TextDisplay stand = new TextDisplay(EntityType.TEXT_DISPLAY, level);
+        stand.setPos(pos.getX() + 0.5, pos.getY() + 2.1 + index * 0.28, pos.getZ() + 0.5);
         stand.setNoGravity(true);
         stand.setInvisible(true);
         stand.setInvulnerable(true);
@@ -99,7 +99,7 @@ public final class PedestalBlock extends Block {
 
     private void updateHologramLine(Level level, BlockPos pos, int index, Component text) {
         String tag = textTag(pos, index);
-        for (ArmorStand stand : level.getEntitiesOfClass(ArmorStand.class, new AABB(pos).inflate(5.0),
+        for (TextDisplay stand : level.getEntitiesOfClass(TextDisplay.class, new AABB(pos).inflate(5.0),
                 entity -> entity.getTags().contains(tag))) {
             stand.setCustomName(text);
             return;
@@ -115,7 +115,7 @@ public final class PedestalBlock extends Block {
         }
         String prefix = "artifactmod_pedestal_text_" + artifactId + "_" + pos.getX() + "_"
                 + pos.getY() + "_" + pos.getZ() + "_";
-        for (ArmorStand entity : level.getEntitiesOfClass(ArmorStand.class, new AABB(pos).inflate(5.0),
+        for (TextDisplay entity : level.getEntitiesOfClass(TextDisplay.class, new AABB(pos).inflate(5.0),
                 candidate -> candidate.getTags().stream().anyMatch(tag -> tag.startsWith(prefix)))) {
             entity.discard();
         }

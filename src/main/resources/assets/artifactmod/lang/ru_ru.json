@@ -20,5 +20,10 @@
   "block.artifactmod.poseidon_pedestal": "Пьедестал Венца Посейдона",
   "block.artifactmod.fallen_pedestal": "Пьедестал Кираса Падшего",
   "block.artifactmod.void_pedestal": "Пьедестал Поножей Пустоты",
-  "block.artifactmod.zephyrion_pedestal": "Пьедестал Ботинок Зефириона"
+  "block.artifactmod.zephyrion_pedestal": "Пьедестал Ботинок Зефириона",
+  "key.category.artifactmod.abilities": "ArtifactMod — способности",
+  "key.artifactmod.poseidon": "Активка: Венец Посейдона",
+  "key.artifactmod.fallen": "Активка: Кирасa Падшего",
+  "key.artifactmod.void": "Активка: Поножи Пустоты",
+  "key.artifactmod.zephyrion": "Активка: Ботинки Зефириона"
 }

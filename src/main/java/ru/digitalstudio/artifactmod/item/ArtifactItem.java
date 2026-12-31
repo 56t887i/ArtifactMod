@@ -41,11 +41,7 @@ public class ArtifactItem extends Item {
         if (level.isClientSide()) return InteractionResult.SUCCESS;
 
         if (isLegendaryArmor(artifactId)) {
-            if (player.isShiftKeyDown()) {
-                activateEquipped(level, player, artifactId);
-            } else {
-                equipFromHand(player, hand, artifactId);
-            }
+            equipFromHand(player, hand, artifactId);
             return InteractionResult.SUCCESS;
         }
 
@@ -90,7 +86,7 @@ public class ArtifactItem extends Item {
     }
 
     /**
-     * Activated by sneak-right-clicking while the corresponding legendary armor is equipped.
+     * Called only by the server after a dedicated client keybind packet has been validated.
      */
     public static void activateEquipped(Level level, Player player, String id) {
         switch (id) {

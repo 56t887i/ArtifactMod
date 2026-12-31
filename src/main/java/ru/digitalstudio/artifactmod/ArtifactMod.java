@@ -7,6 +7,13 @@ import ru.digitalstudio.artifactmod.item.ModItems;
 import ru.digitalstudio.artifactmod.block.ModBlocks;
 import ru.digitalstudio.artifactmod.event.ArtifactEvents;
 import ru.digitalstudio.artifactmod.loot.ArtifactLootTables;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.server.level.ServerPlayer;
+import ru.digitalstudio.artifactmod.network.ActivateLegendaryPayload;
+import ru.digitalstudio.artifactmod.item.ArtifactItem;
+import net.minecraft.world.entity.EquipmentSlot;
+import ru.digitalstudio.artifactmod.item.ModItems;
 
 public class ArtifactMod implements ModInitializer {
     public static final String MOD_ID = "artifactmod";
@@ -15,6 +22,19 @@ public class ArtifactMod implements ModInitializer {
     @Override
     public void onInitialize() {
         ModItems.initialize();
+        PayloadTypeRegistry.playC2S().register(ActivateLegendaryPayload.TYPE, ActivateLegendaryPayload.STREAM_CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(ActivateLegendaryPayload.TYPE, (payload, context) ->
+                context.server().execute(() -> {
+                    ServerPlayer player = context.player();
+                    boolean equipped = switch (payload.artifactId()) {
+                        case "poseidon_crown" -> player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.POSEIDON_CROWN);
+                        case "fallen_chestplate" -> player.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.FALLEN_CHESTPLATE);
+                        case "void_leggings" -> player.getItemBySlot(EquipmentSlot.LEGS).is(ModItems.VOID_LEGGINGS);
+                        case "zephyrion_boots" -> player.getItemBySlot(EquipmentSlot.FEET).is(ModItems.ZEPHYRION_BOOTS);
+                        default -> false;
+                    };
+                    if (equipped) ArtifactItem.activateEquipped(player.level(), player, payload.artifactId());
+                }));
         ModBlocks.initialize();
         ArtifactEvents.initialize();
         ArtifactLootTables.initialize();

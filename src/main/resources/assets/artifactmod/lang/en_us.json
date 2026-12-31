@@ -20,5 +20,10 @@
   "block.artifactmod.poseidon_pedestal": "Poseidon's Crown Pedestal",
   "block.artifactmod.fallen_pedestal": "Fallen Chestplate Pedestal",
   "block.artifactmod.void_pedestal": "Void Leggings Pedestal",
-  "block.artifactmod.zephyrion_pedestal": "Zephyrion Boots Pedestal"
+  "block.artifactmod.zephyrion_pedestal": "Zephyrion Boots Pedestal",
+  "key.category.artifactmod.abilities": "ArtifactMod — Abilities",
+  "key.artifactmod.poseidon": "Ability: Poseidon's Crown",
+  "key.artifactmod.fallen": "Ability: Fallen Chestplate",
+  "key.artifactmod.void": "Ability: Void Leggings",
+  "key.artifactmod.zephyrion": "Ability: Zephyrion Boots"
 }

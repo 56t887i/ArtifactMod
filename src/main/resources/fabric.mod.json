@@ -12,6 +12,9 @@
   "entrypoints": {
     "main": [
       "ru.digitalstudio.artifactmod.ArtifactMod"
+    ],
+    "client": [
+      "ru.digitalstudio.artifactmod.client.ArtifactModClient"
     ]
   },
   "depends": {

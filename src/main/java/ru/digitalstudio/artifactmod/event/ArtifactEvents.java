@@ -128,15 +128,6 @@ public final class ArtifactEvents {
                 }
             }
 
-            // Sneak-right-click with any item to activate the legendary armor currently worn.
-            if (player.isShiftKeyDown()) {
-                String equipped = equippedLegendaryId(player);
-                if (equipped != null) {
-                    if (world.isClientSide()) return InteractionResult.SUCCESS;
-                    ArtifactItem.activateEquipped(world, player, equipped);
-                    return InteractionResult.SUCCESS;
-                }
-            }
             return InteractionResult.PASS;
         });
 

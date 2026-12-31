@@ -32,6 +32,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import ru.digitalstudio.artifactmod.item.ModItems;
 import ru.digitalstudio.artifactmod.mixin.TextDisplayAccessor;
+import ru.digitalstudio.artifactmod.mixin.DisplayAccessor;
 
 public final class PedestalBlock extends Block {
     private static final long CRAFT_TIME_MS = 5L * 60L * 1000L;
@@ -91,7 +92,7 @@ public final class PedestalBlock extends Block {
         accessor.artifactmod$setTextOpacity((byte) 255);
         accessor.artifactmod$setBackgroundColor(0);
         accessor.artifactmod$setLineWidth(320);
-        accessor.artifactmod$setBillboardConstraints(Display.BillboardConstraints.CENTER);
+        ((DisplayAccessor) stand).artifactmod$setBillboardConstraints(Display.BillboardConstraints.CENTER);
         stand.addTag("artifactmod_pedestal_hologram");
         stand.addTag(textTag(pos, index));
         level.addFreshEntity(stand);

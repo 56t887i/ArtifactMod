@@ -66,9 +66,9 @@ public final class ArtifactEvents {
                 }
                 if (world.dimension() == Level.OVERWORLD && hasItem(player, ModItems.MONSTER_AMULET)) {
                     for (Mob mob : world.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(24))) {
-                        if (mob.getTarget() == player) mob.setTarget(null);
-                        if (mob instanceof Creeper creeper && mob.distanceTo(player) <= 24.0F) {
-                            creeper.setSwellDir(-1);
+                        if (mob.getTarget() == player) {
+                            mob.setTarget(null);
+                            if (mob instanceof Creeper creeper) creeper.setSwellDir(-1);
                         }
                     }
                 }

@@ -13,7 +13,6 @@ import net.minecraft.server.level.ServerPlayer;
 import ru.digitalstudio.artifactmod.network.ActivateLegendaryPayload;
 import ru.digitalstudio.artifactmod.item.ArtifactItem;
 import net.minecraft.world.entity.EquipmentSlot;
-import ru.digitalstudio.artifactmod.item.ModItems;
 
 public class ArtifactMod implements ModInitializer {
     public static final String MOD_ID = "artifactmod";

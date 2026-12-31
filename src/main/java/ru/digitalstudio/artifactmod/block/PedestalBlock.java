@@ -55,6 +55,14 @@ public final class PedestalBlock extends Block {
         spawnFloatingArtifact(level, pos);
     }
 
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && !level.isClientSide()) {
+            removeDisplays(level, pos);
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
     private void spawnFloatingArtifact(Level level, BlockPos pos) {
         Item artifact = ModItems.byId(artifactId);
         if (artifact != null) {

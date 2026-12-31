@@ -230,7 +230,10 @@ public class ArtifactItem extends Item {
         int hit = 0;
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class,
                 player.getBoundingBox().inflate(5.0), entity -> entity != player && entity.isAlive())) {
-            if (target.distanceTo(player) <= 5.0 && target.hurt(level.damageSources().magic(), 10.0F)) hit++;
+            if (target.distanceTo(player) <= 5.0) {
+                target.hurt(level.damageSources().magic(), 10.0F);
+                hit++;
+            }
         }
         if (hit > 0) player.heal(hit * 2.0F);
         player.getCooldowns().addCooldown(new ItemStack(ModItems.FALLEN_CHESTPLATE), 290 * 20);

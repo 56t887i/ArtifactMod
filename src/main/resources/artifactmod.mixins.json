@@ -7,7 +7,9 @@
     "TextDisplayAccessor",
     "DisplayAccessor",
     "FarmlandBlockMixin",
-    "MobTargetMixin"
+    "MobTargetMixin",
+    "AnvilMenuMixin",
+    "ItemCombinerMenuAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

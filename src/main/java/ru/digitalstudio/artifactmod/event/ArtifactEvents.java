@@ -70,11 +70,11 @@ public final class ArtifactEvents {
                 for (Entity entity : world.getAllEntities()) {
                     if (!(entity instanceof LivingEntity wearer) || !wearer.isAlive()) continue;
                     if (wearer.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.POSEIDON_CROWN)) {
-                        wearer.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 260, 0, true, false));
-                        wearer.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 260, 0, true, false));
+                        wearer.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 40, 0, true, false));
+                        wearer.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 40, 0, true, false));
                     }
                     if (wearer.getItemBySlot(EquipmentSlot.FEET).is(ModItems.ZEPHYRION_BOOTS)) {
-                        wearer.addEffect(new MobEffectInstance(MobEffects.SPEED, 260, 1, true, false));
+                        wearer.addEffect(new MobEffectInstance(MobEffects.SPEED, 40, 1, true, false));
                     }
                 }
             }
@@ -200,14 +200,8 @@ public final class ArtifactEvents {
                 playerVictim.getCooldowns().addCooldown(new ItemStack(ModItems.MONSTER_AMULET), 60 * 20);
             }
 
-            // Players use the visible item cooldown; mobs use an entity UUID cooldown.
-            if (victim instanceof Player playerVictim
-                    && playerVictim.getItemBySlot(EquipmentSlot.LEGS).is(ModItems.VOID_LEGGINGS)) {
-                if (!playerVictim.getCooldowns().isOnCooldown(new ItemStack(ModItems.VOID_LEGGINGS))
-                        && teleportAttackerSafely(victim.level(), playerVictim, attacker)) {
-                    playerVictim.getCooldowns().addCooldown(new ItemStack(ModItems.VOID_LEGGINGS), 60 * 20);
-                }
-            } else if (victim instanceof LivingEntity wearer
+            // Passive Void Leggings cooldown is independent from the active J-key ability cooldown.
+            if (victim instanceof LivingEntity wearer
                     && wearer.getItemBySlot(EquipmentSlot.LEGS).is(ModItems.VOID_LEGGINGS)) {
                 long now = victim.level().getGameTime();
                 long nextUse = VOID_DEFENSE_COOLDOWNS.getOrDefault(wearer.getUUID(), 0L);

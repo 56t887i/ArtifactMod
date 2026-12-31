@@ -16,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -37,6 +38,7 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import ru.digitalstudio.artifactmod.ArtifactMod;
 import ru.digitalstudio.artifactmod.block.LegendaryRitualData;
@@ -329,13 +331,38 @@ public final class ArtifactEvents {
                 for (int dz = -10; dz <= 10; dz++) {
                     if (dx * dx + dy * dy + dz * dz > 100) continue;
                     BlockPos pos = center.offset(dx, dy, dz);
+                    if (!world.hasChunkAt(pos)) continue;
                     BlockState state = world.getBlockState(pos);
-                    if (state.isRandomlyTicking() && random.nextFloat() < extraChancePerBlock) {
+                    if (state.isRandomlyTicking() && isFertilityPlant(state)
+                            && random.nextFloat() < extraChancePerBlock) {
                         state.randomTick(world, pos, random);
                     }
                 }
             }
         }
+    }
+
+    private static boolean isFertilityPlant(BlockState state) {
+        return state.is(BlockTags.CROPS)
+                || state.is(BlockTags.SAPLINGS)
+                || state.is(BlockTags.CAVE_VINES)
+                || state.is(Blocks.CACTUS)
+                || state.is(Blocks.SUGAR_CANE)
+                || state.is(Blocks.BAMBOO)
+                || state.is(Blocks.KELP)
+                || state.is(Blocks.KELP_PLANT)
+                || state.is(Blocks.SWEET_BERRY_BUSH)
+                || state.is(Blocks.COCOA)
+                || state.is(Blocks.NETHER_WART)
+                || state.is(Blocks.BROWN_MUSHROOM)
+                || state.is(Blocks.RED_MUSHROOM)
+                || state.is(Blocks.TWISTING_VINES)
+                || state.is(Blocks.TWISTING_VINES_PLANT)
+                || state.is(Blocks.WEEPING_VINES)
+                || state.is(Blocks.WEEPING_VINES_PLANT)
+                || state.is(Blocks.MANGROVE_PROPAGULE)
+                || state.is(Blocks.PITCHER_CROP)
+                || state.is(Blocks.TORCHFLOWER_CROP);
     }
 
     public static boolean hasItem(Player player, Item item) {

@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -34,6 +35,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import ru.digitalstudio.artifactmod.ArtifactMod;
 import ru.digitalstudio.artifactmod.block.LegendaryRitualData;
+import ru.digitalstudio.artifactmod.block.PedestalBlock;
 import ru.digitalstudio.artifactmod.item.ArtifactItem;
 import ru.digitalstudio.artifactmod.item.ModItems;
 
@@ -79,6 +81,7 @@ public final class ArtifactEvents {
                     }
                 }
             }
+            tickPedestalRitualEffects(world);
         });
 
         UseItemCallback.EVENT.register((player, world, hand) -> {
@@ -192,6 +195,47 @@ public final class ArtifactEvents {
             }
         }
         return false;
+    }
+
+
+    private static void tickPedestalRitualEffects(net.minecraft.server.level.ServerLevel world) {
+        if (world.getGameTime() % 10L != 0L || world.getServer() == null) return;
+        LegendaryRitualData data = LegendaryRitualData.get(world.getServer());
+        String[] artifactIds = {"poseidon_crown", "fallen_chestplate", "void_leggings", "zephyrion_boots"};
+        for (String artifactId : artifactIds) {
+            String ritual = data.getValue("ritual:" + artifactId);
+            if (ritual == null) continue;
+            String[] parts = ritual.split("\\\\|", -1);
+            if (parts.length < 7 || !world.dimension().identifier().toString().equals(parts[3])) continue;
+            long startedAt;
+            int x, y, z;
+            try {
+                startedAt = Long.parseLong(parts[1]);
+                x = Integer.parseInt(parts[4]);
+                y = Integer.parseInt(parts[5]);
+                z = Integer.parseInt(parts[6]);
+            } catch (NumberFormatException ignored) {
+                continue;
+            }
+            BlockPos pos = new BlockPos(x, y, z);
+            if (!world.hasChunkAt(pos)) continue;
+            if (!(world.getBlockState(pos).getBlock() instanceof PedestalBlock pedestal)) continue;
+
+            long elapsed = Math.max(0L, System.currentTimeMillis() - startedAt);
+            int stage = (int) Math.min(5L, elapsed / 60_000L);
+            pedestal.updateRitualProgress(world, pos, stage);
+            if (stage >= 5) {
+                world.sendParticles(ParticleTypes.TOTEM_OF_UNDYING,
+                        x + 0.5, y + 1.5, z + 0.5, 3, 0.35, 0.4, 0.35, 0.02);
+            } else {
+                world.sendParticles(ParticleTypes.END_ROD,
+                        x + 0.5, y + 1.5, z + 0.5, 2, 0.25, 0.35, 0.25, 0.01);
+                if (world.getGameTime() % 40L == 0L) {
+                    world.sendParticles(ParticleTypes.PORTAL,
+                            x + 0.5, y + 1.5, z + 0.5, 5, 0.4, 0.5, 0.4, 0.03);
+                }
+            }
+        }
     }
 
     private static boolean isLegendaryArmor(ItemStack stack) {

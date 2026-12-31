@@ -231,7 +231,8 @@ public final class PedestalBlock extends Block {
             remove(player, resolveItem(requirement.itemId()), requirement.count());
         }
 
-        data.putValue(ritualKey, "started|" + System.currentTimeMillis() + "|" + player.getUUID());
+        data.putValue(ritualKey, "started|" + System.currentTimeMillis() + "|" + player.getUUID()
+                + "|" + level.dimension().identifier() + "|" + pos.getX() + "|" + pos.getY() + "|" + pos.getZ());
         updateHologramLine(level, pos, 0, Component.literal("Создаётся: " + displayName).withStyle(ChatFormatting.GOLD));
         playRitualEffects(level, pos, false);
         player.displayClientMessage(Component.literal("Ритуал начался. Вернись через 5 минут и нажми ПКМ по пьедесталу.")
@@ -240,6 +241,17 @@ public final class PedestalBlock extends Block {
                 Component.literal("Начато создание легендарного предмета: " + displayName)
                         .withStyle(ChatFormatting.LIGHT_PURPLE), false);
         return InteractionResult.CONSUME;
+    }
+
+    public void updateRitualProgress(Level level, BlockPos pos, int elapsedMinutes) {
+        if (elapsedMinutes >= 5) {
+            updateHologramLine(level, pos, 0,
+                    Component.literal("Готово: " + displayName + " — нажми ПКМ").withStyle(ChatFormatting.GREEN));
+        } else {
+            updateHologramLine(level, pos, 0,
+                    Component.literal("Создаётся: " + displayName + " [" + elapsedMinutes + "/5]")
+                            .withStyle(ChatFormatting.GOLD));
+        }
     }
 
     private static void playRitualEffects(Level level, BlockPos pos, boolean complete) {

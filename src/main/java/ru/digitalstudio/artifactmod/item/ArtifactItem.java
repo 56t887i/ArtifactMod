@@ -110,6 +110,31 @@ public class ArtifactItem extends Item {
         String foodId = stored.getStringOr("food", "");
         int storedCount = stored.getIntOr("count", 0);
 
+        // Sneak + use with an empty other hand retrieves the remaining food.
+        if (player.isShiftKeyDown() && otherHand.isEmpty() && storedCount > 0) {
+            Item storedItem = BuiltInRegistries.ITEM.getValue(Identifier.parse(foodId));
+            if (storedItem == null || storedItem == net.minecraft.world.item.Items.AIR) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal("Содержимое ланч-бокса повреждено."), true);
+                return;
+            }
+            int left = storedCount;
+            int maxStack = new ItemStack(storedItem).getMaxStackSize();
+            while (left > 0) {
+                int amount = Math.min(left, maxStack);
+                ItemStack returned = new ItemStack(storedItem, amount);
+                if (!player.getInventory().add(returned)) player.drop(returned, false);
+                left -= amount;
+            }
+            CustomData.update(DataComponents.CUSTOM_DATA, lunchbox, tag -> {
+                tag.remove("food");
+                tag.remove("count");
+            });
+            player.getInventory().setChanged();
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                    "Из ланч-бокса извлечено " + storedCount + " шт. еды."), true);
+            return;
+        }
+
         // Sneak + use with food in the other hand deposits food into the box.
         if (player.isShiftKeyDown() && otherHand.has(DataComponents.FOOD)) {
             tryStoreFood(player, hand, hand == InteractionHand.MAIN_HAND

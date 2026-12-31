@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import ru.digitalstudio.artifactmod.item.ModItems;
+import ru.digitalstudio.artifactmod.mixin.TextDisplayAccessor;
 
 public final class PedestalBlock extends Block {
     private static final long CRAFT_TIME_MS = 5L * 60L * 1000L;
@@ -84,8 +85,11 @@ public final class PedestalBlock extends Block {
         stand.setInvisible(true);
         stand.setInvulnerable(true);
         stand.setSilent(true);
-        stand.setCustomName(text);
-        stand.setCustomNameVisible(true);
+        TextDisplayAccessor accessor = (TextDisplayAccessor) stand;
+        accessor.artifactmod$setText(text);
+        accessor.artifactmod$setTextOpacity((byte) 255);
+        accessor.artifactmod$setBackgroundColor(0);
+        accessor.artifactmod$setLineWidth(320);
         stand.addTag("artifactmod_pedestal_hologram");
         stand.addTag(textTag(pos, index));
         level.addFreshEntity(stand);
@@ -104,7 +108,7 @@ public final class PedestalBlock extends Block {
         String tag = textTag(pos, index);
         for (TextDisplay stand : level.getEntitiesOfClass(TextDisplay.class, new AABB(pos).inflate(5.0),
                 entity -> entity.getTags().contains(tag))) {
-            stand.setCustomName(text);
+            ((TextDisplayAccessor) stand).artifactmod$setText(text);
             return;
         }
     }

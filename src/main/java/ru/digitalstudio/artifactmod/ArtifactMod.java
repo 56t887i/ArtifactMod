@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;
 import ru.digitalstudio.artifactmod.network.ActivateLegendaryPayload;
 import ru.digitalstudio.artifactmod.item.ArtifactItem;
+import ru.digitalstudio.artifactmod.recipe.AlchemyGlossaryRecipe;
 import net.minecraft.world.entity.EquipmentSlot;
 
 public class ArtifactMod implements ModInitializer {
@@ -21,6 +22,7 @@ public class ArtifactMod implements ModInitializer {
     @Override
     public void onInitialize() {
         ModItems.initialize();
+        AlchemyGlossaryRecipe.register();
         PayloadTypeRegistry.playC2S().register(ActivateLegendaryPayload.TYPE, ActivateLegendaryPayload.STREAM_CODEC);
         ServerPlayNetworking.registerGlobalReceiver(ActivateLegendaryPayload.TYPE, (payload, context) ->
                 context.server().execute(() -> {

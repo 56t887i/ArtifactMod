@@ -8,7 +8,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -24,6 +23,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -66,6 +67,9 @@ public final class ArtifactEvents {
                 if (world.dimension() == Level.OVERWORLD && hasItem(player, ModItems.MONSTER_AMULET)) {
                     for (Mob mob : world.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(24))) {
                         if (mob.getTarget() == player) mob.setTarget(null);
+                        if (mob instanceof Creeper creeper && mob.distanceTo(player) <= 24.0F) {
+                            creeper.setSwellDir(-1);
+                        }
                     }
                 }
                 if (now % 20L == 0L && hasItem(player, ModItems.FERTILITY_AMULET)) {
@@ -78,8 +82,9 @@ public final class ArtifactEvents {
                     if (elapsed >= 200L) {
                         POSEIDON_PULSES.remove(player.getUUID());
                     } else if (elapsed % 20L == 0L) {
-                        for (Player target : world.players()) {
-                            if (target != player && target.distanceTo(player) <= 5.0) {
+                        for (LivingEntity target : world.getEntitiesOfClass(LivingEntity.class,
+                                player.getBoundingBox().inflate(5.0), entity -> entity != player && entity.isAlive())) {
+                            if (target.distanceTo(player) <= 5.0) {
                                 target.hurt(world.damageSources().drown(), 2.0F);
                             }
                         }
@@ -150,25 +155,28 @@ public final class ArtifactEvents {
             }
         });
 
-        AttackEntityCallback.EVENT.register((attacker, world, hand, entity, hitResult) -> {
-            if (world.isClientSide() || !(entity instanceof Player victim)) return InteractionResult.PASS;
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((victim, source, amount) -> {
+            if (victim.level().isClientSide() || !(victim instanceof Player playerVictim)) return true;
+            Entity sourceEntity = source.getEntity();
+            if (!(sourceEntity instanceof LivingEntity attacker) || attacker == victim) return true;
 
-            if (hasItem(victim, ModItems.MONSTER_AMULET)
-                    && !victim.getCooldowns().isOnCooldown(new ItemStack(ModItems.MONSTER_AMULET))) {
-                int roll = world.random.nextInt(3);
+            if (victim.level().dimension() == Level.OVERWORLD
+                    && hasItem(playerVictim, ModItems.MONSTER_AMULET)
+                    && !playerVictim.getCooldowns().isOnCooldown(new ItemStack(ModItems.MONSTER_AMULET))) {
+                int roll = victim.level().getRandom().nextInt(3);
                 attacker.addEffect(new MobEffectInstance(
                         roll == 0 ? MobEffects.WEAKNESS : roll == 1 ? MobEffects.NAUSEA : MobEffects.HUNGER,
                         8 * 20, 0));
-                victim.getCooldowns().addCooldown(new ItemStack(ModItems.MONSTER_AMULET), 60 * 20);
+                playerVictim.getCooldowns().addCooldown(new ItemStack(ModItems.MONSTER_AMULET), 60 * 20);
             }
 
-            if (victim.getItemBySlot(EquipmentSlot.LEGS).is(ModItems.VOID_LEGGINGS)
-                    && !victim.getCooldowns().isOnCooldown(new ItemStack(ModItems.VOID_LEGGINGS))) {
-                if (teleportAttackerSafely(world, victim, attacker)) {
-                    victim.getCooldowns().addCooldown(new ItemStack(ModItems.VOID_LEGGINGS), 60 * 20);
+            if (playerVictim.getItemBySlot(EquipmentSlot.LEGS).is(ModItems.VOID_LEGGINGS)
+                    && !playerVictim.getCooldowns().isOnCooldown(new ItemStack(ModItems.VOID_LEGGINGS))) {
+                if (teleportAttackerSafely(victim.level(), playerVictim, attacker)) {
+                    playerVictim.getCooldowns().addCooldown(new ItemStack(ModItems.VOID_LEGGINGS), 60 * 20);
                 }
             }
-            return InteractionResult.PASS;
+            return true;
         });
     }
 

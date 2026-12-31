@@ -6,12 +6,8 @@
     "P.P"
   ],
   "key": {
-    "L": {
-      "item": "artifactmod:tempered_leather"
-    },
-    "P": {
-      "item": "artifactmod:iron_plate"
-    }
+    "L": "artifactmod:tempered_leather",
+    "P": "artifactmod:iron_plate"
   },
   "result": {
     "id": "artifactmod:blacksmith_gauntlets",

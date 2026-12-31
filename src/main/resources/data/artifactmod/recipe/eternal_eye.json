@@ -6,12 +6,8 @@
     "PPP"
   ],
   "key": {
-    "P": {
-      "item": "minecraft:ender_pearl"
-    },
-    "E": {
-      "item": "minecraft:ender_eye"
-    }
+    "P": "minecraft:ender_pearl",
+    "E": "minecraft:ender_eye"
   },
   "result": {
     "id": "artifactmod:eternal_eye",

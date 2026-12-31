@@ -6,12 +6,8 @@
     "EEE"
   ],
   "key": {
-    "E": {
-      "item": "minecraft:emerald"
-    },
-    "C": {
-      "item": "minecraft:chest"
-    }
+    "E": "minecraft:emerald",
+    "C": "minecraft:chest"
   },
   "result": {
     "id": "artifactmod:lunchbox",

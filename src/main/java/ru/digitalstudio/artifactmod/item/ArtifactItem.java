@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -169,22 +170,32 @@ public class ArtifactItem extends Item {
 
     private static void teleportForward(Level level, Player player, double distance) {
         if (player.getCooldowns().isOnCooldown(new ItemStack(ModItems.EDGE_AMULET))) return;
-        Vec3 start = player.position();
+        Vec3 eye = player.getEyePosition();
         Vec3 direction = player.getLookAngle().normalize();
-        for (double d = distance; d >= 1.0; d -= 0.5) {
-            Vec3 candidate = start.add(direction.scale(d));
-            BlockPos feet = BlockPos.containing(candidate.x, candidate.y, candidate.z);
-            var floor = level.getBlockState(feet.below());
-            if (level.getBlockState(feet).isAir()
-                    && level.getBlockState(feet.above()).isAir()
-                    && !floor.isAir() && floor.getFluidState().isEmpty()) {
-                player.teleportTo(candidate.x, feet.getY(), candidate.z);
-                player.getCooldowns().addCooldown(new ItemStack(ModItems.EDGE_AMULET), 60 * 20);
-                particles(level, candidate, ParticleTypes.PORTAL, 35);
-                return;
-            }
+        for (double d = distance; d >= 1.0; d -= 0.25) {
+            Vec3 projected = eye.add(direction.scale(d));
+            Vec3 safe = findSafePosition(level, player, projected.x, projected.y, projected.z, 3, 8);
+            if (safe == null) continue;
+            player.teleportTo(safe.x, safe.y, safe.z);
+            player.getCooldowns().addCooldown(new ItemStack(ModItems.EDGE_AMULET), 60 * 20);
+            particles(level, safe, ParticleTypes.PORTAL, 35);
+            return;
         }
-        player.displayClientMessage(net.minecraft.network.chat.Component.literal("Нет безопасного места для телепортации."), true);
+        player.displayClientMessage(net.minecraft.network.chat.Component.literal("В направлении взгляда нет безопасного места для телепортации."), true);
+    }
+
+    private static Vec3 findSafePosition(Level level, Player player, double x, double referenceY, double z,
+                                         int searchUp, int searchDown) {
+        for (int dy = searchUp; dy >= -searchDown; dy--) {
+            BlockPos feet = BlockPos.containing(x, referenceY + dy, z);
+            var floor = level.getBlockState(feet.below());
+            if (!floor.blocksMotion() || !floor.getFluidState().isEmpty()
+                    || !level.getBlockState(feet).getFluidState().isEmpty()) continue;
+            Vec3 destination = new Vec3(x, feet.getY(), z);
+            var movedBox = player.getBoundingBox().move(destination.subtract(player.position()));
+            if (level.noCollision(player, movedBox)) return destination;
+        }
+        return null;
     }
 
     private static void rubicon(Player player) {
@@ -209,11 +220,9 @@ public class ArtifactItem extends Item {
     private static void harvest(Level level, Player player) {
         if (player.getCooldowns().isOnCooldown(new ItemStack(ModItems.FALLEN_CHESTPLATE))) return;
         int hit = 0;
-        for (Player target : level.players()) {
-            if (target != player && target.distanceTo(player) <= 5.0) {
-                target.hurt(level.damageSources().magic(), 10.0F);
-                hit++;
-            }
+        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class,
+                player.getBoundingBox().inflate(5.0), entity -> entity != player && entity.isAlive())) {
+            if (target.distanceTo(player) <= 5.0 && target.hurt(level.damageSources().magic(), 10.0F)) hit++;
         }
         if (hit > 0) player.heal(hit * 2.0F);
         player.getCooldowns().addCooldown(new ItemStack(ModItems.FALLEN_CHESTPLATE), 290 * 20);
@@ -223,36 +232,39 @@ public class ArtifactItem extends Item {
     private static void voidStrike(Level level, Player player) {
         if (player.getCooldowns().isOnCooldown(new ItemStack(ModItems.VOID_LEGGINGS))) return;
         Vec3 look = player.getLookAngle().normalize();
-        Player target = null;
+        LivingEntity target = null;
         double best = 16.0;
-        for (Player candidate : level.players()) {
-            if (candidate == player) continue;
+        for (LivingEntity candidate : level.getEntitiesOfClass(LivingEntity.class,
+                player.getBoundingBox().inflate(16.0), entity -> entity != player && entity.isAlive())) {
             Vec3 delta = candidate.getEyePosition().subtract(player.getEyePosition());
             double distance = delta.length();
-            if (distance < best && distance > 0 && look.dot(delta.normalize()) > 0.94) {
+            if (distance < best && distance > 0.0 && look.dot(delta.normalize()) > 0.94
+                    && player.hasLineOfSight(candidate)) {
                 target = candidate;
                 best = distance;
             }
         }
         if (target == null) {
-            player.displayClientMessage(net.minecraft.network.chat.Component.literal("Наведи прицел на игрока в пределах 16 блоков."), true);
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal("Наведи прицел на игрока или моба в пределах 16 блоков."), true);
             return;
         }
         Vec3 behind = target.position().subtract(target.getLookAngle().normalize().scale(1.2));
-        BlockPos pos = BlockPos.containing(behind.x, behind.y, behind.z);
-        var floor = level.getBlockState(pos.below());
-        if (!level.getBlockState(pos).isAir() || !level.getBlockState(pos.above()).isAir()
-                || floor.isAir() || !floor.getFluidState().isEmpty()) return;
-        player.teleportTo(behind.x, behind.y, behind.z);
+        Vec3 safe = findSafePosition(level, player, behind.x, behind.y, behind.z, 2, 3);
+        if (safe == null) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal("За целью нет безопасного места."), true);
+            return;
+        }
+        player.teleportTo(safe.x, safe.y, safe.z);
         target.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 3 * 20, 0));
         player.getCooldowns().addCooldown(new ItemStack(ModItems.VOID_LEGGINGS), 270 * 20);
-        particles(level, behind, ParticleTypes.REVERSE_PORTAL, 45);
+        particles(level, safe, ParticleTypes.REVERSE_PORTAL, 45);
     }
 
     private static void levitationPulse(Level level, Player player) {
         if (player.getCooldowns().isOnCooldown(new ItemStack(ModItems.ZEPHYRION_BOOTS))) return;
-        for (Player target : level.players()) {
-            if (target != player && target.distanceTo(player) <= 5.0) {
+        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class,
+                player.getBoundingBox().inflate(5.0), entity -> entity != player && entity.isAlive())) {
+            if (target.distanceTo(player) <= 5.0) {
                 target.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 10 * 20, 0));
             }
         }

@@ -1,12 +1,8 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    {
-      "item": "artifactmod:amulet_base"
-    },
-    {
-      "item": "artifactmod:monster_core"
-    }
+    "artifactmod:amulet_base",
+    "artifactmod:monster_core"
   ],
   "result": {
     "id": "artifactmod:monster_amulet",

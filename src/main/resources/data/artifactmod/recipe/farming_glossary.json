@@ -6,21 +6,11 @@
     ".R."
   ],
   "key": {
-    "W": {
-      "item": "minecraft:wheat"
-    },
-    "C": {
-      "item": "minecraft:beetroot"
-    },
-    "B": {
-      "item": "minecraft:book"
-    },
-    "P": {
-      "item": "minecraft:potato"
-    },
-    "R": {
-      "item": "minecraft:carrot"
-    }
+    "W": "minecraft:wheat",
+    "C": "minecraft:beetroot",
+    "B": "minecraft:book",
+    "P": "minecraft:potato",
+    "R": "minecraft:carrot"
   },
   "result": {
     "id": "artifactmod:farming_glossary",

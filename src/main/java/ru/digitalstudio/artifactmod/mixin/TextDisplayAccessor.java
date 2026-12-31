@@ -18,4 +18,7 @@ public interface TextDisplayAccessor {
 
     @Invoker("setLineWidth")
     void artifactmod$setLineWidth(int width);
+
+    @Invoker("setBillboardConstraints")
+    void artifactmod$setBillboardConstraints(Display.BillboardConstraints constraints);
 }

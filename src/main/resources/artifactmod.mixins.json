@@ -4,7 +4,9 @@
   "package": "ru.digitalstudio.artifactmod.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "TextDisplayAccessor"
+    "TextDisplayAccessor",
+    "FarmlandBlockMixin",
+    "MobTargetMixin"
   ],
   "injectors": {
     "defaultRequire": 1

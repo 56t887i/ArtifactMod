@@ -6,21 +6,11 @@
     ".E."
   ],
   "key": {
-    "B": {
-      "item": "minecraft:bone_block"
-    },
-    "F": {
-      "item": "artifactmod:living_flesh_block"
-    },
-    "T": {
-      "item": "minecraft:diamond_block"
-    },
-    "G": {
-      "item": "minecraft:tnt"
-    },
-    "E": {
-      "item": "minecraft:fermented_spider_eye"
-    }
+    "B": "minecraft:bone_block",
+    "F": "artifactmod:living_flesh_block",
+    "T": "minecraft:diamond_block",
+    "G": "minecraft:tnt",
+    "E": "minecraft:fermented_spider_eye"
   },
   "result": {
     "id": "artifactmod:monster_core",

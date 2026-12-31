@@ -44,9 +44,7 @@
         }
       }
     },
-    "B": {
-      "item": "minecraft:book"
-    }
+    "B": "minecraft:book"
   },
   "result": {
     "id": "artifactmod:alchemy_glossary",

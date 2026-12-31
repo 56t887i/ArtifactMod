@@ -6,12 +6,8 @@
     "SSS"
   ],
   "key": {
-    "S": {
-      "item": "minecraft:string"
-    },
-    "L": {
-      "item": "minecraft:leather"
-    }
+    "S": "minecraft:string",
+    "L": "minecraft:leather"
   },
   "result": {
     "id": "artifactmod:tempered_leather",

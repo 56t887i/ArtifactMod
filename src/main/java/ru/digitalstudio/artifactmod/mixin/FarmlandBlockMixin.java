@@ -15,9 +15,9 @@ import ru.digitalstudio.artifactmod.item.ModItems;
 
 @Mixin(FarmBlock.class)
 public abstract class FarmlandBlockMixin {
-    @Inject(method = "fallOn", at = @At("HEAD"), cancellable = true)
-    private void artifactmod$keepFarmland(Level level, BlockState state, BlockPos pos,
-                                          Entity entity, double fallDistance, CallbackInfo ci) {
+    @Inject(method = "turnToDirt", at = @At("HEAD"), cancellable = true)
+    private static void artifactmod$protectFarmland(Entity entity, BlockState state, Level level,
+                                                    BlockPos pos, CallbackInfo ci) {
         if (entity instanceof Player player
                 && ArtifactEvents.hasItem(player, ModItems.FERTILITY_AMULET)) {
             ci.cancel();

@@ -6,12 +6,8 @@
     "FFF"
   ],
   "key": {
-    "F": {
-      "item": "minecraft:rotten_flesh"
-    },
-    "I": {
-      "item": "minecraft:emerald_block"
-    }
+    "F": "minecraft:rotten_flesh",
+    "I": "minecraft:emerald_block"
   },
   "result": {
     "id": "artifactmod:living_flesh_block",

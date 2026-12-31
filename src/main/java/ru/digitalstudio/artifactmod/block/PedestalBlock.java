@@ -18,6 +18,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Display.ItemDisplay;
 import net.minecraft.world.entity.Display.TextDisplay;
 import net.minecraft.world.entity.player.Player;
@@ -90,6 +91,7 @@ public final class PedestalBlock extends Block {
         accessor.artifactmod$setTextOpacity((byte) 255);
         accessor.artifactmod$setBackgroundColor(0);
         accessor.artifactmod$setLineWidth(320);
+        accessor.artifactmod$setBillboardConstraints(Display.BillboardConstraints.CENTER);
         stand.addTag("artifactmod_pedestal_hologram");
         stand.addTag(textTag(pos, index));
         level.addFreshEntity(stand);

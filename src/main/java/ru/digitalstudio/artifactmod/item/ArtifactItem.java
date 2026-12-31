@@ -214,17 +214,25 @@ public class ArtifactItem extends Item {
             var headState = level.getBlockState(feet.above());
             if (!floor.blocksMotion() || !floor.getFluidState().isEmpty()
                     || !feetState.getFluidState().isEmpty() || !headState.getFluidState().isEmpty()) continue;
-            if (floor.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK)
-                    || floor.is(net.minecraft.world.level.block.Blocks.CACTUS)
-                    || floor.is(net.minecraft.world.level.block.Blocks.CAMPFIRE)
-                    || floor.is(net.minecraft.world.level.block.Blocks.SOUL_CAMPFIRE)
-                    || floor.is(net.minecraft.world.level.block.Blocks.FIRE)
-                    || floor.is(net.minecraft.world.level.block.Blocks.SOUL_FIRE)) continue;
+            if (isDangerousLandingBlock(floor) || isDangerousLandingBlock(feetState)
+                    || isDangerousLandingBlock(headState)) continue;
             Vec3 destination = new Vec3(x, feet.getY(), z);
             var movedBox = player.getBoundingBox().move(destination.subtract(player.position()));
             if (level.noCollision(player, movedBox)) return destination;
         }
         return null;
+    }
+
+    private static boolean isDangerousLandingBlock(net.minecraft.world.level.block.state.BlockState state) {
+        return state.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK)
+                || state.is(net.minecraft.world.level.block.Blocks.CACTUS)
+                || state.is(net.minecraft.world.level.block.Blocks.CAMPFIRE)
+                || state.is(net.minecraft.world.level.block.Blocks.SOUL_CAMPFIRE)
+                || state.is(net.minecraft.world.level.block.Blocks.FIRE)
+                || state.is(net.minecraft.world.level.block.Blocks.SOUL_FIRE)
+                || state.is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH)
+                || state.is(net.minecraft.world.level.block.Blocks.WITHER_ROSE)
+                || state.is(net.minecraft.world.level.block.Blocks.POWDER_SNOW);
     }
 
     private static void rubicon(Player player) {

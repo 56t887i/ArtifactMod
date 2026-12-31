@@ -49,6 +49,10 @@ public final class PedestalBlock extends Block {
         this.requirements = List.copyOf(requirements);
     }
 
+    public String getArtifactId() {
+        return artifactId;
+    }
+
     @Override
     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
@@ -170,15 +174,26 @@ public final class PedestalBlock extends Block {
         String ritual = data.getValue(ritualKey);
         if (ritual != null) {
             String[] parts = ritual.split("\\|", -1);
-            if (parts.length < 3) {
-                data.removeValue(ritualKey);
+            if (parts.length < 7) {
+                player.displayClientMessage(Component.literal("Данные ритуала повреждены. Ритуал нельзя завершить.")
+                        .withStyle(ChatFormatting.RED), true);
                 return InteractionResult.CONSUME;
             }
             long startedAt;
+            int ritualX, ritualY, ritualZ;
             try {
                 startedAt = Long.parseLong(parts[1]);
+                ritualX = Integer.parseInt(parts[4]);
+                ritualY = Integer.parseInt(parts[5]);
+                ritualZ = Integer.parseInt(parts[6]);
             } catch (NumberFormatException exception) {
                 player.displayClientMessage(Component.literal("Ошибка данных ритуала. Обратитесь к администратору.")
+                        .withStyle(ChatFormatting.RED), true);
+                return InteractionResult.CONSUME;
+            }
+            if (!level.dimension().identifier().toString().equals(parts[3])
+                    || pos.getX() != ritualX || pos.getY() != ritualY || pos.getZ() != ritualZ) {
+                player.displayClientMessage(Component.literal("Этот ритуал привязан к другому пьедесталу.")
                         .withStyle(ChatFormatting.RED), true);
                 return InteractionResult.CONSUME;
             }

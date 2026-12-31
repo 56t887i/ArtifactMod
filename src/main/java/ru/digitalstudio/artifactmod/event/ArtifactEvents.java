@@ -48,6 +48,7 @@ import ru.digitalstudio.artifactmod.item.ModItems;
 
 public final class ArtifactEvents {
     private static final Map<UUID, Long> POSEIDON_PULSES = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> VOID_DEFENSE_COOLDOWNS = new ConcurrentHashMap<>();
     private ArtifactEvents() {}
 
     public static void startPoseidonPulse(Player player) {
@@ -58,14 +59,18 @@ public final class ArtifactEvents {
         ServerTickEvents.END_SERVER_TICK.register(ArtifactEvents::validateLegendaryCopies);
         ServerTickEvents.END_WORLD_TICK.register(world -> {
             long now = world.getGameTime();
+            // Legendary passive armor effects apply to every living wearer, including mobs.
+            for (Entity entity : world.getAllEntities()) {
+                if (!(entity instanceof LivingEntity wearer) || !wearer.isAlive()) continue;
+                if (wearer.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.POSEIDON_CROWN)) {
+                    wearer.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 260, 0, true, false));
+                    wearer.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 260, 0, true, false));
+                }
+                if (wearer.getItemBySlot(EquipmentSlot.FEET).is(ModItems.ZEPHYRION_BOOTS)) {
+                    wearer.addEffect(new MobEffectInstance(MobEffects.SPEED, 260, 1, true, false));
+                }
+            }
             for (ServerPlayer player : world.players()) {
-                if (player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.POSEIDON_CROWN)) {
-                    player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 260, 0, true, false));
-                    player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 260, 0, true, false));
-                }
-                if (player.getItemBySlot(EquipmentSlot.FEET).is(ModItems.ZEPHYRION_BOOTS)) {
-                    player.addEffect(new MobEffectInstance(MobEffects.SPEED, 260, 1, true, false));
-                }
                 if (world.dimension() == Level.OVERWORLD && hasItem(player, ModItems.MONSTER_AMULET)) {
                     for (Mob mob : world.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(24))) {
                         if (mob.getTarget() == player) {
@@ -172,11 +177,12 @@ public final class ArtifactEvents {
         });
 
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((victim, source, amount) -> {
-            if (victim.level().isClientSide() || !(victim instanceof Player playerVictim)) return true;
+            if (victim.level().isClientSide()) return true;
             Entity sourceEntity = source.getEntity();
             if (!(sourceEntity instanceof LivingEntity attacker) || attacker == victim) return true;
 
-            if (victim.level().dimension() == Level.OVERWORLD
+            if (victim instanceof Player playerVictim
+                    && victim.level().dimension() == Level.OVERWORLD
                     && hasItem(playerVictim, ModItems.MONSTER_AMULET)
                     && !playerVictim.getCooldowns().isOnCooldown(new ItemStack(ModItems.MONSTER_AMULET))) {
                 int roll = victim.level().getRandom().nextInt(3);
@@ -186,10 +192,13 @@ public final class ArtifactEvents {
                 playerVictim.getCooldowns().addCooldown(new ItemStack(ModItems.MONSTER_AMULET), 60 * 20);
             }
 
-            if (playerVictim.getItemBySlot(EquipmentSlot.LEGS).is(ModItems.VOID_LEGGINGS)
-                    && !playerVictim.getCooldowns().isOnCooldown(new ItemStack(ModItems.VOID_LEGGINGS))) {
-                if (teleportAttackerSafely(victim.level(), playerVictim, attacker)) {
-                    playerVictim.getCooldowns().addCooldown(new ItemStack(ModItems.VOID_LEGGINGS), 60 * 20);
+            // Void Leggings protect any living wearer, not only players.
+            if (victim instanceof LivingEntity wearer
+                    && wearer.getItemBySlot(EquipmentSlot.LEGS).is(ModItems.VOID_LEGGINGS)) {
+                long now = victim.level().getGameTime();
+                long nextUse = VOID_DEFENSE_COOLDOWNS.getOrDefault(wearer.getUUID(), 0L);
+                if (now >= nextUse && teleportAttackerSafely(victim.level(), wearer, attacker)) {
+                    VOID_DEFENSE_COOLDOWNS.put(wearer.getUUID(), now + 60L * 20L);
                 }
             }
             return true;
@@ -197,7 +206,7 @@ public final class ArtifactEvents {
     }
 
 
-    private static boolean teleportAttackerSafely(net.minecraft.world.level.Level world, Player victim, Entity attacker) {
+    private static boolean teleportAttackerSafely(net.minecraft.world.level.Level world, LivingEntity victim, Entity attacker) {
         for (int attempt = 0; attempt < 16; attempt++) {
             double angle = world.random.nextDouble() * Math.PI * 2.0;
             double radius = 3.0 + world.random.nextDouble() * 7.0;
@@ -248,7 +257,8 @@ public final class ArtifactEvents {
             }
             BlockPos pos = new BlockPos(x, y, z);
             if (!world.hasChunkAt(pos)) continue;
-            if (!(world.getBlockState(pos).getBlock() instanceof PedestalBlock pedestal)) continue;
+            if (!(world.getBlockState(pos).getBlock() instanceof PedestalBlock pedestal)
+                    || !pedestal.getArtifactId().equals(artifactId)) continue;
 
             long elapsed = Math.max(0L, System.currentTimeMillis() - startedAt);
             int stage = (int) Math.min(5L, elapsed / 60_000L);

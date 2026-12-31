@@ -112,8 +112,8 @@ public class ArtifactItem extends Item {
 
         // Sneak + use with an empty other hand retrieves the remaining food.
         if (player.isShiftKeyDown() && otherHand.isEmpty() && storedCount > 0) {
-            Item storedItem = BuiltInRegistries.ITEM.getValue(Identifier.parse(foodId));
-            if (storedItem == null || storedItem == net.minecraft.world.item.Items.AIR) {
+            Item storedItem = resolveStoredFood(foodId);
+            if (storedItem == net.minecraft.world.item.Items.AIR) {
                 player.displayClientMessage(net.minecraft.network.chat.Component.literal("Содержимое ланч-бокса повреждено."), true);
                 return;
             }
@@ -149,7 +149,7 @@ public class ArtifactItem extends Item {
             return;
         }
 
-        ItemStack sample = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(foodId)));
+        ItemStack sample = new ItemStack(resolveStoredFood(foodId));
         FoodProperties food = sample.get(DataComponents.FOOD);
         if (food == null || sample.isEmpty()) {
             player.displayClientMessage(net.minecraft.network.chat.Component.literal("Содержимое ланч-бокса повреждено."), true);
@@ -180,6 +180,16 @@ public class ArtifactItem extends Item {
         player.getCooldowns().addCooldown(new ItemStack(ModItems.LUNCHBOX), 20 * 20);
         player.displayClientMessage(net.minecraft.network.chat.Component.literal(
                 "Ланч-бокс: съедено " + eaten + " шт. Осталось: " + remaining), true);
+    }
+
+    private static Item resolveStoredFood(String foodId) {
+        if (foodId == null || foodId.isBlank()) return net.minecraft.world.item.Items.AIR;
+        try {
+            Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(foodId));
+            return item == null ? net.minecraft.world.item.Items.AIR : item;
+        } catch (IllegalArgumentException exception) {
+            return net.minecraft.world.item.Items.AIR;
+        }
     }
 
     public static boolean tryStoreFood(Player player, InteractionHand lunchboxHand, InteractionHand foodHand) {

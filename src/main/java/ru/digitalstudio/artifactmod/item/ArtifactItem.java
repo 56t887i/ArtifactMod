@@ -131,14 +131,22 @@ public class ArtifactItem extends Item {
             return;
         }
 
-        if (!player.getFoodData().needsFood()) {
+        if (!player.getFoodData().needsFood() && !food.canAlwaysEat()) {
             player.displayClientMessage(net.minecraft.network.chat.Component.literal("Ты не голоден."), true);
             return;
         }
+        int eaten = 0;
         for (int i = 0; i < 3; i++) {
-            player.getFoodData().eat(food.nutrition(), food.saturation());
+            if (!player.getFoodData().needsFood() && !food.canAlwaysEat()) break;
+            ItemStack bite = sample.copy();
+            ItemStack remainderStack = bite.finishUsingItem(level, player);
+            if (!remainderStack.isEmpty() && !player.getInventory().add(remainderStack)) {
+                player.drop(remainderStack, false);
+            }
+            eaten++;
         }
-        int remaining = storedCount - 3;
+        if (eaten == 0) return;
+        int remaining = storedCount - eaten;
         CustomData.update(DataComponents.CUSTOM_DATA, lunchbox, tag -> {
             tag.putInt("count", remaining);
             if (remaining <= 0) tag.remove("food");
@@ -146,7 +154,7 @@ public class ArtifactItem extends Item {
         player.getInventory().setChanged();
         player.getCooldowns().addCooldown(new ItemStack(ModItems.LUNCHBOX), 20 * 20);
         player.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                "Ланч-бокс: съедено 3 шт. Осталось: " + remaining), true);
+                "Ланч-бокс: съедено " + eaten + " шт. Осталось: " + remaining), true);
     }
 
     public static boolean tryStoreFood(Player player, InteractionHand lunchboxHand, InteractionHand foodHand) {

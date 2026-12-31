@@ -197,8 +197,16 @@ public class ArtifactItem extends Item {
         for (int dy = searchUp; dy >= -searchDown; dy--) {
             BlockPos feet = BlockPos.containing(x, referenceY + dy, z);
             var floor = level.getBlockState(feet.below());
+            var feetState = level.getBlockState(feet);
+            var headState = level.getBlockState(feet.above());
             if (!floor.blocksMotion() || !floor.getFluidState().isEmpty()
-                    || !level.getBlockState(feet).getFluidState().isEmpty()) continue;
+                    || !feetState.getFluidState().isEmpty() || !headState.getFluidState().isEmpty()) continue;
+            if (floor.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK)
+                    || floor.is(net.minecraft.world.level.block.Blocks.CACTUS)
+                    || floor.is(net.minecraft.world.level.block.Blocks.CAMPFIRE)
+                    || floor.is(net.minecraft.world.level.block.Blocks.SOUL_CAMPFIRE)
+                    || floor.is(net.minecraft.world.level.block.Blocks.FIRE)
+                    || floor.is(net.minecraft.world.level.block.Blocks.SOUL_FIRE)) continue;
             Vec3 destination = new Vec3(x, feet.getY(), z);
             var movedBox = player.getBoundingBox().move(destination.subtract(player.position()));
             if (level.noCollision(player, movedBox)) return destination;

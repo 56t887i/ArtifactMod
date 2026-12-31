@@ -118,8 +118,6 @@ public final class ArtifactEvents {
             // Feed a golden apple to the Fallen Chestplate in the offhand,
             // or sneak-use while it is equipped in the chest slot.
             if (held.is(Items.GOLDEN_APPLE) && !player.isSpectator()) {
-                InteractionHand otherHand = hand == InteractionHand.MAIN_HAND
-                        ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
                 boolean chestplateInOtherHand = player.getItemInHand(otherHand).is(ModItems.FALLEN_CHESTPLATE);
                 boolean chestplateEquipped = player.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.FALLEN_CHESTPLATE);
                 if (chestplateInOtherHand || chestplateEquipped) {

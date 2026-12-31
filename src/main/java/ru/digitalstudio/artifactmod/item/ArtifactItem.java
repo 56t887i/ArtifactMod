@@ -178,9 +178,10 @@ public class ArtifactItem extends Item {
         for (double d = distance; d >= 1.0; d -= 0.5) {
             Vec3 candidate = start.add(direction.scale(d));
             BlockPos feet = BlockPos.containing(candidate.x, candidate.y, candidate.z);
+            var floor = level.getBlockState(feet.below());
             if (level.getBlockState(feet).isAir()
                     && level.getBlockState(feet.above()).isAir()
-                    && !level.getBlockState(feet.below()).isAir()) {
+                    && !floor.isAir() && floor.getFluidState().isEmpty()) {
                 player.teleportTo(candidate.x, feet.getY(), candidate.z);
                 player.getCooldowns().addCooldown(new ItemStack(ModItems.EDGE_AMULET), 60 * 20);
                 particles(level, candidate, ParticleTypes.PORTAL, 35);
@@ -243,7 +244,9 @@ public class ArtifactItem extends Item {
         }
         Vec3 behind = target.position().subtract(target.getLookAngle().normalize().scale(1.2));
         BlockPos pos = BlockPos.containing(behind.x, behind.y, behind.z);
-        if (!level.getBlockState(pos).isAir() || !level.getBlockState(pos.above()).isAir()) return;
+        var floor = level.getBlockState(pos.below());
+        if (!level.getBlockState(pos).isAir() || !level.getBlockState(pos.above()).isAir()
+                || floor.isAir() || !floor.getFluidState().isEmpty()) return;
         player.teleportTo(behind.x, behind.y, behind.z);
         target.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 3 * 20, 0));
         player.getCooldowns().addCooldown(new ItemStack(ModItems.VOID_LEGGINGS), 270 * 20);

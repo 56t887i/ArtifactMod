@@ -56,11 +56,11 @@ public final class ArtifactEvents {
         ServerTickEvents.END_WORLD_TICK.register(world -> {
             long now = world.getGameTime();
             for (ServerPlayer player : world.players()) {
-                if (hasItem(player, ModItems.POSEIDON_CROWN)) {
+                if (player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.POSEIDON_CROWN)) {
                     player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 260, 0, true, false));
                     player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 260, 0, true, false));
                 }
-                if (hasItem(player, ModItems.ZEPHYRION_BOOTS)) {
+                if (player.getItemBySlot(EquipmentSlot.FEET).is(ModItems.ZEPHYRION_BOOTS)) {
                     player.addEffect(new MobEffectInstance(MobEffects.SPEED, 260, 1, true, false));
                 }
                 if (world.dimension() == Level.OVERWORLD && hasItem(player, ModItems.MONSTER_AMULET)) {
@@ -171,7 +171,7 @@ public final class ArtifactEvents {
                 victim.getCooldowns().addCooldown(new ItemStack(ModItems.MONSTER_AMULET), 60 * 20);
             }
 
-            if (hasItem(victim, ModItems.VOID_LEGGINGS)
+            if (victim.getItemBySlot(EquipmentSlot.LEGS).is(ModItems.VOID_LEGGINGS)
                     && !victim.getCooldowns().isOnCooldown(new ItemStack(ModItems.VOID_LEGGINGS))) {
                 if (teleportAttackerSafely(world, victim, attacker)) {
                     victim.getCooldowns().addCooldown(new ItemStack(ModItems.VOID_LEGGINGS), 60 * 20);

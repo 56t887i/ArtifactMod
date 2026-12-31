@@ -1,6 +1,8 @@
 package ru.digitalstudio.artifactmod.event;
 
 import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -29,6 +31,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
@@ -48,6 +51,7 @@ public final class ArtifactEvents {
     }
 
     public static void initialize() {
+        ServerTickEvents.END_SERVER_TICK.register(ArtifactEvents::validateLegendaryCopies);
         ServerTickEvents.END_WORLD_TICK.register(world -> {
             long now = world.getGameTime();
             for (ServerPlayer player : world.players()) {
@@ -236,6 +240,42 @@ public final class ArtifactEvents {
                 }
             }
         }
+    }
+
+
+    private static void validateLegendaryCopies(net.minecraft.server.MinecraftServer server) {
+        LegendaryRitualData data = LegendaryRitualData.get(server);
+        Set<String> seenSerials = new HashSet<>();
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+                ItemStack stack = player.getInventory().getItem(slot);
+                String artifactId = legendaryArtifactId(stack);
+                if (artifactId == null) continue;
+                String expectedSerial = data.getValue("issued:" + artifactId);
+                if (expectedSerial == null) continue; // Items created outside the pedestal system are not registered.
+                String serial = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)
+                        .copyTag().getStringOr("artifactmod_serial", "");
+                if (!expectedSerial.equals(serial) || !seenSerials.add(serial)) {
+                    stack.shrink(stack.getCount());
+                    player.getInventory().setChanged();
+                    player.displayClientMessage(
+                            net.minecraft.network.chat.Component.literal(
+                                    "Обнаружена копия уникального артефакта. Дубликат удалён.")
+                                    .withStyle(ChatFormatting.RED), true);
+                } else if (stack.getCount() > 1) {
+                    stack.setCount(1);
+                    player.getInventory().setChanged();
+                }
+            }
+        }
+    }
+
+    private static String legendaryArtifactId(ItemStack stack) {
+        if (stack.is(ModItems.POSEIDON_CROWN)) return "poseidon_crown";
+        if (stack.is(ModItems.FALLEN_CHESTPLATE)) return "fallen_chestplate";
+        if (stack.is(ModItems.VOID_LEGGINGS)) return "void_leggings";
+        if (stack.is(ModItems.ZEPHYRION_BOOTS)) return "zephyrion_boots";
+        return null;
     }
 
     private static boolean isLegendaryArmor(ItemStack stack) {

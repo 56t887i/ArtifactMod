@@ -2,9 +2,11 @@ package ru.digitalstudio.artifactmod.block;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -21,6 +23,7 @@ import net.minecraft.world.entity.Display.TextDisplay;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -183,11 +186,14 @@ public final class PedestalBlock extends Block {
                 return InteractionResult.CONSUME;
             }
 
+            ItemStack reward = new ItemStack(artifact);
+            String serial = UUID.randomUUID().toString();
+            CustomData.update(DataComponents.CUSTOM_DATA, reward, tag -> tag.putString("artifactmod_serial", serial));
+            data.putValue("issued:" + artifactId, serial);
             data.putValue(claimedKey, "true");
             data.removeValue(ritualKey);
             updateHologramLine(level, pos, 0, Component.literal("Создано: " + displayName).withStyle(ChatFormatting.GREEN));
             playRitualEffects(level, pos, true);
-            ItemStack reward = new ItemStack(artifact);
             if (!player.getInventory().add(reward)) player.drop(reward, false);
             player.displayClientMessage(Component.literal("Ритуал завершён. Ты получил: " + displayName)
                     .withStyle(ChatFormatting.GOLD), false);

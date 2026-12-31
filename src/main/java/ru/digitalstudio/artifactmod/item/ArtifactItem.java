@@ -112,29 +112,8 @@ public class ArtifactItem extends Item {
 
         // Sneak + use with food in the other hand deposits food into the box.
         if (player.isShiftKeyDown() && otherHand.has(DataComponents.FOOD)) {
-            Item foodItem = otherHand.getItem();
-            String foodName = otherHand.getHoverName().getString();
-            String incomingId = BuiltInRegistries.ITEM.getKey(foodItem).toString();
-            if (!foodId.isEmpty() && !foodId.equals(incomingId)) {
-                player.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                        "В ланч-боксе уже хранится другой вид еды. Сначала опустоши его."), true);
-                return;
-            }
-            int moved = Math.min(64 - storedCount, otherHand.getCount());
-            if (moved <= 0) {
-                player.displayClientMessage(net.minecraft.network.chat.Component.literal("Ланч-бокс заполнен."), true);
-                return;
-            }
-            otherHand.shrink(moved);
-            player.getInventory().setChanged();
-            int newCount = storedCount + moved;
-            CustomData.update(DataComponents.CUSTOM_DATA, lunchbox, tag -> {
-                tag.putString("food", incomingId);
-                tag.putInt("count", newCount);
-            });
-            player.getInventory().setChanged();
-            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                    "В ланч-боксе: " + foodName + " ×" + newCount), true);
+            tryStoreFood(player, hand, hand == InteractionHand.MAIN_HAND
+                    ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
             return;
         }
 
@@ -168,6 +147,40 @@ public class ArtifactItem extends Item {
         player.getCooldowns().addCooldown(new ItemStack(ModItems.LUNCHBOX), 20 * 20);
         player.displayClientMessage(net.minecraft.network.chat.Component.literal(
                 "Ланч-бокс: съедено 3 шт. Осталось: " + remaining), true);
+    }
+
+    public static boolean tryStoreFood(Player player, InteractionHand lunchboxHand, InteractionHand foodHand) {
+        ItemStack lunchbox = player.getItemInHand(lunchboxHand);
+        ItemStack food = player.getItemInHand(foodHand);
+        if (!lunchbox.is(ModItems.LUNCHBOX) || !food.has(DataComponents.FOOD)) return false;
+
+        CompoundTag stored = lunchbox.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        String foodId = stored.getStringOr("food", "");
+        int storedCount = Math.max(0, stored.getIntOr("count", 0));
+        String incomingId = BuiltInRegistries.ITEM.getKey(food.getItem()).toString();
+        if (!foodId.isEmpty() && !foodId.equals(incomingId)) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                    "В ланч-боксе уже хранится другой вид еды. Сначала опустоши его."), true);
+            return true;
+        }
+
+        int moved = Math.min(Math.max(0, 64 - storedCount), food.getCount());
+        if (moved <= 0) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal("Ланч-бокс заполнен."), true);
+            return true;
+        }
+
+        String foodName = food.getHoverName().getString();
+        food.shrink(moved);
+        int newCount = storedCount + moved;
+        CustomData.update(DataComponents.CUSTOM_DATA, lunchbox, tag -> {
+            tag.putString("food", incomingId);
+            tag.putInt("count", newCount);
+        });
+        player.getInventory().setChanged();
+        player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                "В ланч-боксе: " + foodName + " ×" + newCount), true);
+        return true;
     }
 
     private static void teleportForward(Level level, Player player, double distance) {

@@ -98,6 +98,22 @@ public final class ArtifactEvents {
 
         UseItemCallback.EVENT.register((player, world, hand) -> {
             ItemStack held = player.getItemInHand(hand);
+            InteractionHand otherHand = hand == InteractionHand.MAIN_HAND
+                    ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+            ItemStack otherStack = player.getItemInHand(otherHand);
+
+            if (player.isShiftKeyDown()) {
+                if (held.is(ModItems.LUNCHBOX) && otherStack.has(DataComponents.FOOD)) {
+                    if (world.isClientSide()) return InteractionResult.SUCCESS;
+                    ArtifactItem.tryStoreFood(player, hand, otherHand);
+                    return InteractionResult.SUCCESS;
+                }
+                if (held.has(DataComponents.FOOD) && otherStack.is(ModItems.LUNCHBOX)) {
+                    if (world.isClientSide()) return InteractionResult.SUCCESS;
+                    ArtifactItem.tryStoreFood(player, otherHand, hand);
+                    return InteractionResult.SUCCESS;
+                }
+            }
 
             // Feed a golden apple to the Fallen Chestplate in the offhand,
             // or sneak-use while it is equipped in the chest slot.

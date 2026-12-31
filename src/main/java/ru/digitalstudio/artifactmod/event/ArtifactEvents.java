@@ -139,7 +139,8 @@ public final class ArtifactEvents {
 
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
             if (!(entity instanceof ServerPlayer player)
-                    || !player.serverLevel().getGameRules().get(GameRules.KEEP_INVENTORY)) return;
+                    || !(player.level() instanceof net.minecraft.server.level.ServerLevel serverLevel)
+                    || !serverLevel.getGameRules().get(GameRules.KEEP_INVENTORY)) return;
             for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST,
                     EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
                 ItemStack worn = player.getItemBySlot(slot);
